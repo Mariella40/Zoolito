@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ZOOLITO – Reputación</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .soft{box-shadow:0 10px 30px -12px rgba(0,0,0,.25)}
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+<header class="sticky top-0 z-40 bg-white/70 backdrop-blur border-b border-gray-200">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-gray-900"></span>
+      <span class="font-semibold tracking-wide text-sm">ZOOLITO – Reputación</span>
+    </div>
+    <nav class="flex items-center gap-2">
+      <a href="index.html" class="px-3 py-1.5 rounded-full border border-gray-300 text-xs">Inicio</a>
+      <a href="agenda.html" class="px-3 py-1.5 rounded-full border border-gray-300 text-xs">Agenda</a>
+    </nav>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Cabecera bonita con patitas -->
+  <div class="relative rounded-3xl border border-gray-200 bg-white soft p-6 overflow-hidden">
+    <div aria-hidden="true" class="absolute -top-8 -right-6 text-[72px] opacity-10 select-none">🐾</div>
+    <div aria-hidden="true" class="absolute -bottom-8 -left-6 text-[64px] opacity-10 select-none">🐾</div>
+    <h1 class="text-2xl md:text-3xl font-semibold tracking-tight">Calificaciones y comentarios</h1>
+    <p class="mt-1 text-sm text-gray-600">Explora la reputación de transportistas y cuidadores.</p>
+
+    <div class="mt-4 grid md:grid-cols-4 gap-3">
+      <label class="text-sm">Rol
+        <select id="fRol" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2">
+          <option value="">Todos</option><option>Transportista</option><option>Cuidador</option>
+        </select>
+      </label>
+      <label class="text-sm">Zona
+        <input id="fZona" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2" placeholder="Ej: Concepción">
+      </label>
+      <label class="text-sm">Ordenar
+        <select id="fSort" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2">
+          <option value="best">Mejor puntuación</option><option value="most">Más reseñas</option><option value="name">Nombre</option>
+        </select>
+      </label>
+      <label class="text-sm">Buscar
+        <input id="fQ" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2" placeholder="Nombre">
+      </label>
+    </div>
+  </div>
+
+  <section id="cards" class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+  <!-- Modal detalle (reutilizado) -->
+  <div id="wModal" class="fixed inset-0 z-[80] hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" data-close=""></div>
+    <div class="relative z-10 min-h-full grid place-items-center px-4">
+      <div class="w-full max-w-3xl rounded-3xl bg-white overflow-hidden border border-gray-200 shadow-2xl">
+        <div class="flex items-center justify-between px-5 py-4 border-b">
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-gray-900"></span><h3 id="wmName" class="font-semibold tracking-wide text-sm">Trabajador</h3></div>
+          <button data-close="" class="px-3 py-1.5 rounded-full border border-gray-300 text-xs hover:bg-gray-50">Cerrar</button>
+        </div>
+        <div class="grid md:grid-cols-[220px,1fr]">
+          <aside class="p-5 border-r">
+            <div class="relative">
+              <img id="wmPhoto" class="w-48 h-48 object-cover rounded-2xl border" alt="">
+              <div class="absolute -bottom-2 -right-2 px-2 py-1 rounded-xl bg-yellow-100 text-yellow-800 text-xs shadow">★ <span id="wmAvg">0.0</span></div>
+            </div>
+            <div class="mt-3 text-sm text-gray-600">
+              <div><span class="font-medium">Rol:</span> <span id="wmRol">—</span></div>
+              <div><span class="font-medium">Zona:</span> <span id="wmZona">—</span></div>
+              <div><span class="font-medium">Reseñas:</span> <span id="wmCount">0</span></div>
+            </div>
+          </aside>
+          <section class="p-5">
+            <h4 class="font-semibold">Reseñas</h4>
+            <div id="wmList" class="mt-2 space-y-2 max-h-[320px] overflow-y-auto pr-1"></div>
+            <div class="mt-4 p-4 rounded-2xl border bg-gray-50">
+              <h5 class="font-medium text-sm">Dejar valoración</h5>
+              <div class="mt-2 grid md:grid-cols-3 gap-2">
+                <input id="wrUser" class="rounded-xl border px-3 py-2" placeholder="Tu nombre">
+                <select id="wrStars" class="rounded-xl border px-3 py-2"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+                <select id="wrService" class="rounded-xl border px-3 py-2"><option>Transporte Veterinario</option><option>Guardería</option><option>Viaje Largo</option></select>
+              </div>
+              <textarea id="wrText" rows="3" class="mt-2 w-full rounded-xl border px-3 py-2" placeholder="Comentario"></textarea>
+              <button id="wrSend" class="mt-3 px-4 py-2 rounded-xl bg-black text-white text-sm">Enviar</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="assets/js/zdb.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const fmt = ts => new Date(ts).toLocaleDateString('es-CL');
+  const avg = a => a.length? a.reduce((x,y)=>x+y,0)/a.length : 0;
+  const starBar = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5-Math.round(n));
+  const photoFor = w => w.photo || (w.nombre.toLowerCase().includes('claudia')?'assets/img/worker-claudia.jpg': w.nombre.toLowerCase().includes('diego')?'assets/img/worker-diego.jpg':'assets/img/rosa.jpg');
+
+  function render(){
+    const q = $('#fQ').value.toLowerCase().trim();
+    const rol = $('#fRol').value; const zona = $('#fZona').value.toLowerCase().trim();
+    const sort = $('#fSort').value;
+    const workers = ZDB.get('workers').filter(w=>{
+      if(rol && w.rol!==rol) return false;
+      if(zona && !(w.zona||'').toLowerCase().includes(zona)) return false;
+      if(q && !(w.nombre||'').toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const reviews = ZDB.get('reviews');
+    const items = workers.map(w=>{
+      const rs = reviews.filter(r=>r.workerId===w.id);
+      return {w, avg: avg(rs.map(x=>x.valor)), count: rs.length, last: rs.slice(-2).reverse()};
+    });
+    if(sort==='best') items.sort((a,b)=> b.avg - a.avg);
+    if(sort==='most') items.sort((a,b)=> b.count - a.count);
+    if(sort==='name') items.sort((a,b)=> a.w.nombre.localeCompare(b.w.nombre));
+
+    $('#cards').innerHTML = items.map(({w,avg:ra,count,last})=>`
+      <article class="p-4 rounded-2xl border border-gray-200 bg-white soft hover:shadow transition">
+        <div class="flex items-center gap-3">
+          <button data-open="${w.id}" class="shrink-0 focus:outline-none">
+            <img src="${photoFor(w)}" class="w-16 h-16 rounded-2xl object-cover border hover:scale-[1.02] transition" alt="Foto de ${w.nombre}">
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 class="font-semibold truncate">${w.nombre}</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full border">${w.rol}</span>
+            </div>
+            <div class="text-[13px] text-gray-600">${w.zona} · <span class="font-medium">${ra.toFixed(1)}</span> <span class="text-yellow-500">★</span> <span class="text-gray-500">(${count})</span></div>
+            <div class="text-[13px] text-yellow-600">${starBar(ra)}</div>
+          </div>
+        </div>
+        ${last.length?`<div class="mt-3 space-y-1 text-sm">
+          ${last.map(r=>`<div class="p-2 rounded-lg border bg-gray-50"><div class="text-xs text-gray-500">${fmt(r.createdAt)} — ${r.user}</div><div>${'★'.repeat(r.valor)}${'☆'.repeat(5-r.valor)} — ${r.comentario||''}</div></div>`).join('')}
+        </div>`:''}
+      </article>
+    `).join('');
+
+    $$('#cards [data-open]').forEach(b=>b.addEventListener('click', ()=>openModal(b.dataset.open)));
+  }
+
+  // modal
+  const modal = $('#wModal');
+  function close(){ modal.classList.add('hidden'); }
+  modal.addEventListener('click', e=>{ if(e.target.hasAttribute('data-close')) close(); });
+
+  function openModal(id){
+    const w = ZDB.get('workers').find(x=>x.id===id); if(!w) return;
+    const rs = ZDB.get('reviews').filter(r=>r.workerId===id);
+    const ra = avg(rs.map(x=>x.valor));
+    $('#wmName').textContent = w.nombre; $('#wmRol').textContent = w.rol; $('#wmZona').textContent = w.zona||'—';
+    $('#wmCount').textContent = rs.length; $('#wmAvg').textContent = ra.toFixed(1);
+    const ph = photoFor(w); $('#wmPhoto').src = ph; $('#wmPhoto').alt = `Foto de ${w.nombre}`;
+    $('#wmList').innerHTML = rs.slice().reverse().map(r=>`<div class="p-2 rounded-lg border bg-white"><div class="text-xs text-gray-500">${fmt(r.createdAt)} — ${r.user}</div><div class="text-sm">${'★'.repeat(r.valor)}${'☆'.repeat(5-r.valor)} — ${r.comentario||''}</div></div>`).join('') || `<div class="text-sm text-gray-500">Sin reseñas aún.</div>`;
+    modal.classList.remove('hidden');
+
+    $('#wrSend').onclick = ()=>{
+      const user = $('#wrUser').value.trim() || 'Anónimo';
+      const valor = Number($('#wrStars').value||5);
+      const comentario = $('#wrText').value.trim();
+      ZDB.put('reviews', {id: ZDB.uid('REV'), workerId:id, user, valor, comentario, createdAt: new Date().toISOString()});
+      $('#wrText').value=''; openModal(id); render();
+    };
+  }
+
+  // filtros
+  ['fRol','fZona','fSort','fQ'].forEach(id=>document.getElementById(id).addEventListener('input', render));
+
+  // soporte hash para abrir un worker directo
+  function openFromHash(){ const h=location.hash.replace('#',''); if(h) setTimeout(()=>openModal(h), 100); }
+  render(); openFromHash();
+})();
+</script>
+</body>
+</html>

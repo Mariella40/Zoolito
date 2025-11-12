@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZOOLITO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind config para tipografías y colores sutiles
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Sans", "Ubuntu", "Cantarell", "Helvetica Neue", "Arial", "sans-serif"],
+          },
+          colors: {
+            base: {
+              50: "#f9fafb",
+              100: "#f3f4f6",
+              200: "#e5e7eb",
+              300: "#d1d5db",
+              400: "#9ca3af",
+              500: "#6b7280",
+              600: "#4b5563",
+              700: "#374151",
+              800: "#1f2937",
+              900: "#111827"
+            }
+          },
+          boxShadow: {
+            soft: "0 10px 30px -10px rgba(0,0,0,.25)",
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .dot {
+      width: .5rem;
+      height: .5rem;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .fade-up.reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mask-gradient {
+      -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent);
+      mask-image: linear-gradient(180deg, #000 80%, transparent);
+    }
+
+    /* ===== Marquee doble (tipo original) ===== */
+    .marquee {
+      overflow: hidden;
+    }
+
+    .marquee__row {
+      overflow: hidden;
+    }
+
+    .marquee__track {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .marquee__row--rtl .marquee__track {
+      animation: marquee-rtl 22s linear infinite;
+    }
+
+    .marquee__row--ltr .marquee__track {
+      animation: marquee-ltr 26s linear infinite;
+    }
+
+    .marquee:hover .marquee__track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee-rtl {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @keyframes marquee-ltr {
+      from {
+        transform: translateX(-50%);
+      }
+
+      to {
+        transform: translateX(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee__track {
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+
+    .marquee__track {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      white-space: nowrap;
+      will-change: transform;
+      animation: marquee 25s linear infinite;
+    }
+
+    .marquee:hover .marquee__track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* ===== Hover avanzado tipo sitio de referencia ===== */
+    /* 1) Link con flecha (cta) */
+    .link-arrow {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .link-arrow .arr {
+      display: inline-block;
+      transition: transform .25s ease;
+    }
+
+    .link-arrow::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(.25);
+      transform-origin: left;
+      transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+      opacity: .6;
+    }
+
+    .link-arrow:hover .arr {
+      transform: translateX(4px);
+    }
+
+    .link-arrow:hover::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    /* 2) Tarjeta 3D con luz (magnetic hover) */
+    .card3d {
+      perspective: 1000px;
+    }
+
+    .card3d>.card3d-inner {
+      transform-style: preserve-3d;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .card3d .glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .25), transparent 40%);
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+
+    .card3d:hover .glare {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card3d>.card3d-inner {
+        transition: none;
+      }
+
+      .open-modal img {
+        transition: none;
+      }
+    }
+  </style>
+
+  <title>Spiral Gallery - Cinematic Experience</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg1: #f8f9fa;
+      --bg2: #e8ecf0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: radial-gradient(ellipse 100vmax 80vmax at 50% 0%, var(--bg2) 0%, var(--bg1) 70%), var(--bg1);
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Space Grotesk', -apple-system, sans-serif;
+      color: #2a2e35;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: -15vmax;
+      z-index: 1;
+      background: radial-gradient(ellipse 75vmax 55vmax at 50% 100%, rgba(10, 15, 25, 0.15), transparent 65%);
+      pointer-events: none;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      opacity: 0.04;
+      pointer-events: none;
+      background-image: url('data:image/svg+xml,%3Csvg viewBox%3D%220 0 200 200%22 xmlns%3D%22http://www.w3.org/2000/svg%22%3E%3Cfilter id%3D%22noiseFilter%22%3E%3CfeTurbulence type%3D%22fractalNoise%22 baseFrequency%3D%223.5%22 numOctaves%3D%224%22 stitchTiles%3D%22stitch%22/%3E%3C/filter%3E%3Crect width%3D%22100%25%22 height%3D%22100%25%22 filter%3D%22url(%23noiseFilter)%22/%3E%3C/svg%3E');
+      background-size: 256px 256px;
+      mix-blend-mode: overlay;
+      animation: grain 8s steps(10) infinite;
+    }
+
+    @keyframes grain {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+
+      10% {
+        transform: translate(-5%, -10%);
+      }
+
+      20% {
+        transform: translate(-15%, 5%);
+      }
+
+      30% {
+        transform: translate(7%, -25%);
+      }
+
+      40% {
+        transform: translate(-5%, 25%);
+      }
+
+      50% {
+        transform: translate(-15%, 10%);
+      }
+
+      60% {
+        transform: translate(15%, 0%);
+      }
+
+      70% {
+        transform: translate(0%, 15%);
+      }
+
+      80% {
+        transform: translate(3%, 35%);
+      }
+
+      90% {
+        transform: translate(-10%, 10%);
+      }
+    }
+
+    #scene {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .scroll-area {
+      height: 800vh;
+      position: relative;
+      z-index: 0;
+    }
+
+    .center-title {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .title-content h1 {
+      font-size: clamp(3rem, 11vw, 11rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(42, 46, 53, 0.18);
+      line-height: 0.95;
+      text-align: center;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.4);
+    }
+
+    .title-content p {
+      margin-top: 1.5rem;
+      font-size: clamp(0.7rem, 1vw, 0.95rem);
+      font-weight: 300;
+      text-transform: uppercase;
+      letter-spacing: 0.35em;
+      color: rgba(42, 46, 53, 0.35);
+      text-align: center;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 10;
+      padding: 1.5rem 2rem;
+    }
+
+    .header-content {
+      max-width: 90rem;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: rgba(42, 46, 53, 0.5);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: rgba(42, 46, 53, 0.7);
+    }
+
+    nav {
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      transition: color 0.3s ease;
+      cursor: pointer;
+    }
+
+    nav a:hover {
+      color: rgba(42, 46, 53, 0.9);
+    }
+
+    .scroll-indicator {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: rgba(42, 46, 53, 0.45);
+    }
+
+    .scroll-dot {
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 50%;
+      background: rgba(42, 46, 53, 0.6);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 0.6;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        display: none;
+      }
+
+      .header-content {
+        font-size: 0.65rem;
+      }
+    }
+
+    /* Fondo arcoíris animado con scroll */
+    #intro-final1::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(120deg, #a78bfa, #ec4899, #f59e0b, #10b981, #3b82f6);
+      background-size: 400% 400%;
+      animation: rainbowMove 15s ease infinite;
+      z-index: 0;
+      opacity: 0.3;
+    }
+
+    @keyframes rainbowMove {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+  </style>
+
+
+  <style>
+    /* Ocultar definitivamente la primera sección (remolino) cuando inicie la segunda */
+    .ocultar-final1 {
+      display: none !important;
+    }
+  </style>
+</head>
+
+
+
+
+
+<!-- === BEGIN: Modal Login/Registro con aparición a mitad de scroll === -->
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .z-modal-enter {
+      opacity: 0;
+      transform: translateY(12px) scale(.98);
+      transition: opacity .28s ease, transform .28s ease;
+    }
+
+    .z-modal-enter.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .z-modal-enter {
+      transition: none !important;
+    }
+  }
+</style>
+
+<!-- Trigger opcional: botón fijo (puedes ocultarlo si no quieres) -->
+<button id="openLoginBtn"
+  class="hidden md:flex fixed left-4 bottom-4 z-[60] px-3 py-2 rounded-full bg-black text-white text-xs shadow">
+  Abrir login
+</button>
+
+<!-- Overlay + diálogo -->
+<div id="loginOverlay" class="fixed inset-0 z-[70] hidden" aria-hidden="true">
+  <!-- fondo difuminado + oscurecido -->
+  <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+
+  <!-- diálogo -->
+  <div class="relative z-10 min-h-full grid place-items-center px-4">
+    <div id="loginDialog" role="dialog" aria-modal="true" aria-labelledby="loginTitle"
+      class="z-modal-enter show w-full max-w-xl rounded-3xl bg-white shadow-2xl border border-gray-200 overflow-hidden">
+      <!-- header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-gray-900"></span>
+          <h2 id="loginTitle" class="font-semibold tracking-wide text-sm">ZOOLITO — Acceso</h2>
+        </div>
+        <button id="loginClose" class="px-3 py-1.5 rounded-full border border-gray-300 text-xs hover:bg-gray-50">
+          Cerrar
+        </button>
+      </div>
+
+      <!-- contenido -->
+      <div class="grid md:grid-cols-2">
+        <!-- branding / animalitos -->
+        <aside class="hidden md:block p-5 bg-gradient-to-b from-gray-50 to-white border-r border-gray-200">
+          <h3 class="font-semibold">¡Hola!</h3>
+          <p class="mt-1 text-xs text-gray-600">Ingresa o crea tu cuenta para agendar servicios.</p>
+
+          <div class="mt-5 grid gap-3">
+            <div class="p-4 rounded-2xl border border-gray-200 bg-white shadow-sm card3d">
+              <div class="inner flex items-center gap-3">
+                <div class="w-9 h-9 grid place-items-center rounded-xl bg-gray-100">🐶</div>
+                <div>
+                  <div class="text-sm font-medium">Traslados</div>
+                  <div class="text-[11px] text-gray-500">Seguros y con cariño</div>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl border border-gray-200 bg-white shadow-sm card3d">
+              <div class="inner flex items-center gap-3">
+                <div class="w-9 h-9 grid place-items-center rounded-xl bg-gray-100">🐱</div>
+                <div>
+                  <div class="text-sm font-medium">Guardería</div>
+                  <div class="text-[11px] text-gray-500">Amor y compañía</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- forms -->
+        <section class="p-5">
+          <!-- tabs -->
+          <div class="flex items-center gap-2 text-sm">
+            <button data-tab="login" class="z-tab px-3 py-1.5 rounded-full bg-black text-white">Ingresar</button>
+            <button data-tab="signup" class="z-tab px-3 py-1.5 rounded-full border border-gray-300">Crear
+              cuenta</button>
+          </div>
+
+          <!-- LOGIN -->
+          <form id="form-login" class="mt-5 space-y-4" autocomplete="on" aria-labelledby="heading-login">
+            <h3 id="heading-login" class="text-lg font-semibold">Iniciar sesión</h3>
+            <label class="block text-sm">Correo
+              <input type="email" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"
+                placeholder="tucorreo@ejemplo.com" required>
+            </label>
+            <label class="block text-sm">Contraseña
+              <input id="l-pass" type="password" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"
+                placeholder="********" required>
+            </label>
+            <div class="flex items-center justify-between text-xs">
+              <label class="inline-flex items-center gap-2">
+                <input type="checkbox" class="rounded border-gray-300"> Recuérdame
+              </label>
+              <a href="#" class="text-gray-700 hover:underline">¿Olvidaste tu contraseña?</a>
+            </div>
+            <button id="btnLogin"
+              class="w-full px-4 py-2.5 rounded-xl bg-black text-white font-medium shadow hover:opacity-90">
+              Ingresar
+            </button>
+
+            <div class="relative text-center text-xs text-gray-500">
+              <span class="px-2 bg-white relative z-10">o continúa con</span>
+              <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-gray-200"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="px-3 py-2 rounded-xl border border-gray-300 hover:bg-gray-50">Google</button>
+              <button type="button"
+                class="px-3 py-2 rounded-xl border border-gray-300 hover:bg-gray-50">Facebook</button>
+              <button type="button" class="px-3 py-2 rounded-xl border border-gray-300 hover:bg-gray-50">Apple</button>
+            </div>
+          </form>
+
+          <!-- SIGNUP -->
+          <form id="form-signup" class="mt-5 space-y-4 hidden" autocomplete="on" aria-labelledby="heading-signup">
+            <h3 id="heading-signup" class="text-lg font-semibold">Crear cuenta</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block text-sm">Nombre
+                <input id="s-nom" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"
+                  placeholder="Tu nombre" required>
+              </label>
+              <label class="block text-sm">Apellidos
+                <input id="s-ape" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"
+                  placeholder="Tus apellidos" required>
+              </label>
+            </div>
+            <label class="block text-sm">Correo
+              <input id="s-mail" type="email" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"
+                placeholder="tucorreo@ejemplo.com" required>
+            </label>
+            <label class="block text-sm">Contraseña
+              <input id="s-pass" type="password" minlength="8"
+                class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2" placeholder="Mínimo 8 caracteres"
+                required>
+            </label>
+            <label class="block text-sm">Mascota (opcional)
+              <input id="s-pet" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"
+                placeholder="Nombre de tu mascota">
+            </label>
+            <button id="btnSignup"
+              class="w-full px-4 py-2.5 rounded-xl bg-gray-900 text-white font-medium shadow hover:opacity-90">
+              Registrarme
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    (() => {
+      const body = document.documentElement; // para overflow-y
+      const overlay = document.getElementById('loginOverlay');
+      const dialog = document.getElementById('loginDialog');
+      const closeBtn = document.getElementById('loginClose');
+      const openBtn = document.getElementById('openLoginBtn');
+      const tabs = document.querySelectorAll('.z-tab');
+      const loginForm = document.getElementById('form-login');
+      const signupForm = document.getElementById('form-signup');
+      let lastFocus = null;
+
+      // ==== helpers accesibilidad / control scroll ====
+      function trapFocus(e) {
+        if (overlay.classList.contains('hidden')) return;
+        if (!dialog.contains(document.activeElement)) {
+          dialog.querySelector('button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])')?.focus();
+        }
+      }
+      function lockScroll(lock) {
+        if (lock) {
+          body.style.overflow = 'hidden';
+        } else {
+          body.style.overflow = '';
+        }
+      }
+      function openModal() {
+        if (!overlay.classList.contains('hidden')) return;
+        lastFocus = document.activeElement;
+        overlay.classList.remove('hidden');
+        lockScroll(true);
+        // foco inicial
+        setTimeout(() => {
+          dialog.querySelector('input,button,[tabindex]')?.focus();
+        }, 0);
+      }
+      function closeModal() {
+        if (overlay.classList.contains('hidden')) return;
+        overlay.classList.add('hidden');
+        lockScroll(false);
+        if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+        sessionStorage.setItem('zLoginShown', '1'); // no repetir en la sesión
+      }
+
+      // click fuera del diálogo
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal();
+      });
+      closeBtn.addEventListener('click', closeModal);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'Tab') trapFocus(e);
+      });
+      openBtn?.addEventListener('click', openModal);
+
+      // ==== Tabs ====
+      tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabs.forEach(b => {
+            const active = b === btn;
+            b.className = "z-tab px-3 py-1.5 rounded-full " + (active ? "bg-black text-white" : "border border-gray-300");
+          });
+          if (target === 'login') { loginForm.classList.remove('hidden'); signupForm.classList.add('hidden'); }
+          else { signupForm.classList.remove('hidden'); loginForm.classList.add('hidden'); }
+        });
+      });
+
+      // ==== Aparición automática: a mitad de scroll o a los 6s, solo 1 vez por sesión ====
+      function shouldShow() {
+        if (sessionStorage.getItem('zLoginShown') === '1') return false;
+        return true;
+      }
+      function checkScroll() {
+        if (!shouldShow()) return;
+        const sc = window.scrollY || window.pageYOffset;
+        const half = Math.max(300, document.body.scrollHeight * 0.5);
+        if (sc >= half) { openModal(); window.removeEventListener('scroll', checkScroll); }
+      }
+      window.addEventListener('scroll', checkScroll, { passive: true });
+      setTimeout(() => { if (shouldShow()) openModal(); }, 6000); // fallback por tiempo
+
+      // ==== Acciones de los botones ====
+      document.getElementById('btnLogin').addEventListener('click', (e) => {
+        e.preventDefault();
+        // aquí podrías validar/llamar a API; ahora solo cerramos
+        closeModal();
+      });
+      document.getElementById('btnSignup').addEventListener('click', (e) => {
+        e.preventDefault();
+        // Guarda básico en localStorage para pruebas (opcional)
+        try {
+          const arr = JSON.parse(localStorage.getItem('zUsers') || '[]');
+          arr.push({
+            nombre: document.getElementById('s-nom').value.trim(),
+            apellidos: document.getElementById('s-ape').value.trim(),
+            email: document.getElementById('s-mail').value.trim(),
+            mascota: document.getElementById('s-pet').value.trim(),
+            ts: Date.now()
+          });
+          localStorage.setItem('zUsers', JSON.stringify(arr));
+        } catch (_) { }
+        closeModal();
+      });
+
+      // ==== hover 3D mini-cards (suave) ====
+      document.querySelectorAll('.card3d').forEach(card => {
+        const inner = card.querySelector('.inner');
+        let rect;
+        function onMove(e) {
+          rect = rect || card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          const rx = (0.5 - y) * 8;
+          const ry = (x - 0.5) * 10;
+          inner.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+        }
+        function onLeave() { rect = null; inner.style.transform = ''; }
+        card.addEventListener('mousemove', onMove);
+        card.addEventListener('mouseleave', onLeave);
+      });
+
+      // Exponer funciones si las quieres usar desde otros botones de tu sitio
+      window.openLoginModal = openModal;
+      window.closeLoginModal = closeModal;
+    })();
+</script>
+<!-- === END: Modal Login/Registro === -->
+
+
+
+<body>
+  <section id="intro-final1" class="intro-final1">
+    <!-- Atmospheric effects -->
+    <div class="vignette"></div>
+    <div class="grain"></div>
+
+
+
+    <!-- Center Title -->
+    <div class="center-title" id="centerTitle">
+      <div class="title-content">
+        <h1>Tu mascota viaja segura <br />feliz y en buenas manos.</h1>
+        <p>BAÑOS º PASEOS º GUARDERIA º VETERINARIA </p>
+      </div>
+    </div>
+
+    <!-- 3D Canvas -->
+    <canvas id="scene"></canvas>
+
+    <!-- Scroll indicator -->
+    <div class="scroll-indicator">
+      <span class="scroll-dot"></span>
+      <span>Hace Scroll para Explorar</span>
+    </div>
+
+    <!-- Scroll area -->
+    <div class="scroll-area"></div>
+
+    <script>
+      // Register GSAP plugins
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Three.js setup
+      const canvas = document.getElementById('scene');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 3000);
+      camera.position.set(0, 0, 180);
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
+      scene.add(ambientLight);
+
+      // =========================
+      // IMÁGENES REALES EN ESPIRAL
+      // =========================
+      // Cambia estas URLs por tus propias imágenes si quieres
+      const imageURLs = [
+        'assets/img/cat.jpg',
+        'assets/img/foto5.png',
+        'assets/img/foto6.png',
+        'assets/img/foto4.png',
+        'assets/img/foto2.png'
+      ];
+
+      const imageGroup = new THREE.Group();
+      scene.add(imageGroup);
+
+      const images = [];
+      const loader = new THREE.TextureLoader();
+      const imageSize = { width: 50, height: 31.25 }; // 16:10
+
+      imageURLs.forEach((url) => {
+        const geometry = new THREE.PlaneGeometry(imageSize.width, imageSize.height);
+        const texture = loader.load(url);
+        texture.minFilter = THREE.LinearFilter;
+        const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0 });
+        const mesh = new THREE.Mesh(geometry, material);
+        images.push(mesh);
+        imageGroup.add(mesh);
+      });
+
+      const numImages = images.length;
+
+      // Parámetros de la espiral
+      const spiralConfig = {
+        radius: 85,
+        radiusGrowth: 22,
+        heightStep: 85,
+        depthStep: 140,
+        rotations: 3.5,
+        focusScale: 1.45,
+        unfocusedScale: 0.68,
+        focusOpacity: 1.0,
+        unfocusedOpacity: 0.42,
+        tiltAngle: 0.35
+      };
+
+      // Estado de animación
+      let scrollProgress = 0;
+
+      function updateScene(progress) {
+        scrollProgress = progress;
+
+        // Ocultar título tras el inicio del scroll
+        const titleOpacity = Math.max(0, 1 - progress * 5);
+        document.getElementById('centerTitle').style.opacity = titleOpacity;
+
+        // Movimiento de cámara
+        const cameraY = -progress * (numImages - 1) * spiralConfig.heightStep * 0.6;
+        const cameraZ = 180 - progress * 25;
+        const cameraX = Math.sin(progress * Math.PI * 3) * 15;
+        camera.position.set(cameraX, cameraY, cameraZ);
+        camera.lookAt(0, cameraY, 0);
+
+        // Índice enfocado
+        const imageProgress = progress * numImages;
+        const currentIndex = Math.min(numImages - 1, Math.floor(imageProgress));
+        const indexProgress = imageProgress - currentIndex;
+
+        // Ángulo base de la espiral
+        const baseAngle = progress * Math.PI * 2 * spiralConfig.rotations;
+
+        images.forEach((mesh, i) => {
+          const relativePosition = i - imageProgress;
+
+          // Factor de enfoque (smoothstep)
+          const focusFactor = Math.max(0, 1 - Math.abs(relativePosition) * 1.2);
+          const easedFocus = focusFactor * focusFactor * (3 - 2 * focusFactor);
+
+          // Posición en espiral
+          const angle = baseAngle + (i / numImages) * Math.PI * 2 * spiralConfig.rotations;
+          const radius = spiralConfig.radius + i * spiralConfig.radiusGrowth;
+
+          let x = Math.cos(angle) * radius;
+          let y = i * spiralConfig.heightStep - progress * (numImages - 1) * spiralConfig.heightStep;
+          let z = Math.sin(angle) * radius - i * spiralConfig.depthStep;
+
+          // Atraer imagen enfocada al centro
+          x = THREE.MathUtils.lerp(x, 0, easedFocus * 0.95);
+          y = THREE.MathUtils.lerp(y, cameraY, easedFocus * 0.9);
+          z = THREE.MathUtils.lerp(z, -80, easedFocus);
+
+          // Empuje leve para imágenes entrantes
+          if (relativePosition > 0 && relativePosition < 1.5) {
+            const pushFactor = 1 - relativePosition / 1.5;
+            z += pushFactor * 60;
+          }
+
+          mesh.position.set(x, y, z);
+
+          // Escala
+          const scale = THREE.MathUtils.lerp(spiralConfig.unfocusedScale, spiralConfig.focusScale, easedFocus);
+          mesh.scale.setScalar(scale);
+
+          // Opacidad (con fade-in progresivo)
+          let opacity = THREE.MathUtils.lerp(spiralConfig.unfocusedOpacity, spiralConfig.focusOpacity, easedFocus);
+          const fadeInProgress = Math.max(0, (progress - 0.02) / 0.08);
+          opacity = opacity * Math.min(1, fadeInProgress);
+          mesh.material.opacity = Math.max(0, opacity - Math.max(0, -relativePosition * 0.3));
+
+          // Rotación / leve tilt
+          mesh.lookAt(camera.position);
+          const tilt = (1 - easedFocus) * spiralConfig.tiltAngle;
+          const tiltSign = Math.sign(Math.sin(angle));
+          mesh.rotation.y += tiltSign * tilt;
+          mesh.rotation.z += tiltSign * tilt * 0.3;
+        });
+
+        // Efecto de reunión final
+        if (progress > 0.85) {
+          const gatherProgress = (progress - 0.85) / 0.15;
+          const easedGather = gatherProgress * gatherProgress * (3 - 2 * gatherProgress);
+
+          images.forEach((mesh, i) => {
+            const targetZ = -80 - i * 3;
+            mesh.position.x = THREE.MathUtils.lerp(mesh.position.x, 0, easedGather);
+            mesh.position.y = THREE.MathUtils.lerp(mesh.position.y, camera.position.y, easedGather);
+            mesh.position.z = THREE.MathUtils.lerp(mesh.position.z, targetZ, easedGather);
+            mesh.scale.setScalar(THREE.MathUtils.lerp(mesh.scale.x, spiralConfig.focusScale, easedGather));
+            mesh.material.opacity = THREE.MathUtils.lerp(mesh.material.opacity, 1.0, easedGather);
+          });
+        }
+      }
+
+      // ScrollTrigger
+      ScrollTrigger.create({
+        trigger: '.scroll-area',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 1.2,
+        onUpdate: (self) => { updateScene(self.progress); }
+      });
+
+      // Render inicial
+      updateScene(0);
+
+      // Loop de animación
+      function animate() {
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      // Resize
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    </script>
+  </section>
+
+  <section aria-hidden="true"
+    style="padding:40px 0;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;margin:0">
+    <div
+      style="max-width:960px;margin:0 auto;padding:0 16px;text-align:center;font-family:system-ui, -apple-system, Segoe UI, Roboto, Inter, sans-serif;color:#6b7280;font-size:14px;">
+      <span>— Reiniciar para ver efecto —</span>
+    </div>
+  </section>
+
+  <!-- Resto del sitio igual que tu archivo original -->
+  <section id="seccion-double" class="seccion-double">
+    <!-- NAV -->
+    <header
+      class="sticky top-0 z-50 bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/50 border-b border-base-200">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <a href="#inicio" class="group inline-flex items-center gap-2">
+            <span class="dot bg-base-900 group-hover:bg-base-700"></span>
+            <span class="text-sm tracking-wide font-semibold">ZOOLITO</span>
+          </a>
+
+          <nav class="hidden md:flex items-center gap-8 text-sm">
+            <a class="hover:opacity-70" href="#servicios">Servicios</a>
+            <a class="hover:opacity-70" href="#sobre">Sobre mí</a>
+            <a class="hover:opacity-70" href="#contacto">Contacto</a>
+          </nav>
+
+          <!-- Botones condicionados por rol / sesión -->
+          <div class="flex items-center gap-2">
+            <!-- Solo NO logeados -->
+            <a id="z-btn-login" href="login.html"
+              class="inline-flex px-3 py-1.5 rounded-full bg-black text-white text-xs font-medium shadow-soft hover:opacity-90">
+              Login / Registro
+            </a>
+
+            <!-- Usuario normal Y Admin (solo 1 botón para usuarios normales) -->
+            <a id="z-btn-pagos" href="pagos.html"
+              class="hidden inline-flex px-3 py-1.5 rounded-full bg-black text-white text-xs font-medium shadow-soft hover:opacity-90">
+              Historial de pagos
+            </a>
+
+            <!-- Solo Admin (aparece junto con “Historial de pagos”) -->
+            <a id="z-btn-panel" href="panel.html"
+              class="hidden inline-flex px-3 py-1.5 rounded-full bg-black text-white text-xs font-medium shadow-soft hover:opacity-90">
+              Panel de trabajadores
+            </a>
+
+            <a id="z-btn-logout" href="#"
+              class="hidden inline-flex px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-medium shadow-soft hover:opacity-90">
+              Cerrar sesión
+              </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+
+
+
+    <!-- HERO -->
+    <section id="inicio" class="relative overflow-hidden">
+
+
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+        <div class="grid md:grid-cols-12 gap-10 items-end">
+          <div class="md:col-span-7 fade-up">
+            <h1 class="text-4xl md:text-6xl font-semibold leading-[1.05] tracking-tight">Transporte <span
+                class="text-indigo-500">Premium</span> para Mascotas</h1>
+            <p class="mt-6 text-base text-base-600 max-w-2xl">Servicio seguro y con amor para tu compañero peludo.
+              Conductores verificados, seguimiento GPS en vivo y soporte veterinario.</p>
+            <div class="mt-8 flex items-center gap-3">
+              <a href="#trabajos"
+                class="px-4 py-2 rounded-full bg-black text-white text-sm font-medium shadow-soft">Nuestros
+                servicios</a>
+              <a href="#contacto" class="px-4 py-2 rounded-full border border-base-300 text-sm font-medium">¡Agendá tu
+                viaje!</a>
+            </div>
+          </div>
+          <div class="md:col-span-5 fade-up md:justify-self-end">
+            <div class="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-soft bg-base-100">
+              <img class="w-full h-full object-cover" alt="Preview" src="assets/img/foto3.png" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- FILTERS / TAGS -->
+    <section class="border-t border-base-200">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <button class="filter-btn px-3 py-1.5 rounded-full border border-base-300 bg-white"
+            data-filter="*">Todo</button>
+          <button class="filter-btn px-3 py-1.5 rounded-full border border-base-300"
+            data-filter="branding">Transporte</button>
+
+          <button class="filter-btn px-3 py-1.5 rounded-full border border-base-300"
+            data-filter="foto">Guarderia</button>
+          <button class="filter-btn px-3 py-1.5 rounded-full border border-base-300" data-filter="motion">Otros</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORK GRID -->
+    <section id="trabajos" class="relative">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Ejemplos de tarjetas (idénticas a tu archivo original) -->
+          <article class="work-card group fade-up" data-tags="branding web">
+            <a href="#modal-proyecto"
+              class="open-modal card3d block rounded-3xl overflow-hidden bg-white border border-base-200 shadow-soft">
+              <div class="relative card3d-inner">
+                <div class="glare"></div>
+                <img class="w-full h-64 object-cover" alt="Proyecto 1" src="assets/img/foto1.png" />
+                <span
+                  class="absolute top-4 left-4 text-[11px] bg-white/90 rounded-full px-2 py-1 border border-base-200">2025</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-semibold">Servicio de Traslado</h3>
+
+                <div class="mt-4 flex items-center gap-2 text-xs text-base-500">
+                  <span class="dot bg-base-900"></span><span>Uber</span><span>·</span><span>Oferta</span>
+                </div>
+              </div>
+            </a>
+          </article>
+
+          <article class="work-card group fade-up" data-tags="foto">
+            <a href="#modal-proyecto"
+              class="open-modal card3d block rounded-3xl overflow-hidden bg-white border border-base-200 shadow-soft">
+              <div class="relative card3d-inner">
+                <div class="glare"></div>
+                <img class="w-full h-64 object-cover" alt="Proyecto 2" src="assets/img/foto4.png" />
+                <span
+                  class="absolute top-4 left-4 text-[11px] bg-white/90 rounded-full px-2 py-1 border border-base-200">2025</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-semibold">Guardería</h3>
+
+                <div class="mt-4 flex items-center gap-2 text-xs text-base-500">
+                  <span class="dot bg-base-900"></span><span>Gatos/Perros/Hurones</span>
+                </div>
+              </div>
+            </a>
+          </article>
+
+          <article class="work-card group fade-up" data-tags="web motion">
+            <a href="#modal-proyecto"
+              class="open-modal card3d block rounded-3xl overflow-hidden bg-white border border-base-200 shadow-soft">
+              <div class="relative card3d-inner">
+                <div class="glare"></div>
+                <img class="w-full h-64 object-cover" alt="Proyecto 3" src="assets/img/foto6.png" />
+                <span
+                  class="absolute top-4 left-4 text-[11px] bg-white/90 rounded-full px-2 py-1 border border-base-200">2025</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-semibold">Servicio de Guia</h3>
+
+                <div class="mt-4 flex items-center gap-2 text-xs text-base-500">
+                  <span class="dot bg-base-900"></span><span>supervisión</span><span>·</span><span></span>
+                </div>
+              </div>
+            </a>
+          </article>
+
+          <!-- ...resto de tarjetas como en tu HTML original... -->
+        </div>
+
+
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="servicios" class="border-t border-base-200 bg-white">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div class="grid md:grid-cols-3 gap-8">
+          <div class="fade-up">
+            <h2 class="text-2xl md:text-3xl font-semibold tracking-tight">Servicios</h2>
+            <p class="mt-3 text-base-600">Servicio de Traslado, guardería y viajes largos con cuidado especializado.</p>
+          </div>
+          <div class="md:col-span-2 grid sm:grid-cols-2 gap-6">
+            <div class="p-6 rounded-3xl border border-base-200 shadow-soft">
+              <h3 class="font-medium">Servicio de Traslado</h3>
+              <p class="mt-2 text-sm text-base-600">Traslados de 30–60 minutos con atención y seguridad.</p>
+              <span
+                class="inline-flex mt-4 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold px-2 py-1">$10.000</span>
+            </div>
+            <div class="p-6 rounded-3xl border border-base-200 shadow-soft">
+              <h3 class="font-medium">Guardería</h3>
+              <p class="mt-2 text-sm text-base-600">Ida y vuelta diaria con seguimiento GPS.</p>
+              <span
+                class="inline-flex mt-4 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold px-2 py-1">$8.000</span>
+            </div>
+            <div class="p-6 rounded-3xl border border-base-200 shadow-soft">
+              <h3 class="font-medium">Servicio de Guia</h3>
+              <p class="mt-2 text-sm text-base-600">Trayectos de 2–4 horas con confort y supervisión.</p>
+              <span
+                class="inline-flex mt-4 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold px-2 py-1">$25.000</span>
+            </div>
+            <div class="p-6 rounded-3xl border border-base-200 shadow-soft">
+              <h3 class="font-medium">Soporte & Emergencias</h3>
+              <p class="mt-2 text-sm text-base-600">Asistencia 24/7 y coordinación con clínicas.</p>
+              <span
+                class="inline-flex mt-4 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold px-2 py-1">Incluido</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === BEGIN: Carrusel + Pop-up de perfiles con valoración === -->
+    <section id="z-carousel" class="relative overflow-hidden bg-white border-y border-gray-200">
+      <!-- degradé laterales -->
+      <div aria-hidden="true"
+        class="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-white to-transparent z-10">
+      </div>
+      <div aria-hidden="true"
+        class="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-white to-transparent z-10">
+      </div>
+
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl md:text-3xl font-semibold tracking-tight flex items-center gap-2">
+              Nuestro equipo y sus reseñas <span class="text-xl">🐾</span>
+            </h2>
+
+          </div>
+          <a href="reputacion.html"
+            class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 text-sm hover:bg-gray-50">
+            Ver más <span>→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- pista del carrusel -->
+      <div class="z-marquee group select-none">
+        <ul id="z-track" class="z-track" role="list" aria-label="Perfiles del equipo">
+          <!-- Las tarjetas se generan por JS para mantener el data-id en sync -->
+        </ul>
+      </div>
+    </section>
+
+    <style>
+      /* Animación de carrusel */
+      .z-marquee {
+        overflow: hidden;
+      }
+
+      .z-track {
+        display: flex;
+        gap: 16px;
+        align-items: stretch;
+        width: max-content;
+        animation: z-slide 28s linear infinite;
+      }
+
+      .group:hover .z-track {
+        animation-play-state: paused;
+      }
+
+      @keyframes z-slide {
+        from {
+          transform: translateX(0);
+        }
+
+        to {
+          transform: translateX(-50%);
+        }
+
+        /* duplicamos contenido para loop perfecto */
+      }
+
+      /* Tarjetas */
+      #z-carousel .z-card {
+        list-style: none;
+        width: clamp(220px, 16vw, 280px);
+        flex: 0 0 auto;
+      }
+
+      #z-carousel .z-inner {
+        height: 100%;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        border: 1px solid #e5e7eb;
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .20);
+        overflow: hidden;
+        transition: transform .2s ease, box-shadow .2s ease;
+      }
+
+      #z-carousel .z-inner:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 18px 36px -16px rgba(0, 0, 0, .25);
+      }
+
+      #z-carousel .z-photo {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+      }
+
+      #z-carousel .z-info {
+        padding: .85rem;
+      }
+
+      #z-carousel .z-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+      }
+
+      #z-carousel .z-role {
+        font-size: .70rem;
+        padding: .15rem .5rem;
+        border: 1px solid #e5e7eb;
+        border-radius: .75rem;
+        color: #374151;
+      }
+
+      #z-carousel .z-rating {
+        color: #ca8a04;
+        font-size: .95rem;
+        line-height: 1;
+        margin-top: .25rem
+      }
+
+      #z-carousel .z-rating .z-num {
+        color: #111827;
+        font-weight: 600;
+        margin-left: .35rem;
+        font-size: .85rem
+      }
+
+      #z-carousel .z-comment {
+        font-size: .85rem;
+        color: #4b5563;
+        margin-top: .35rem
+      }
+
+      /* Estrellas (botones) */
+      .z-star {
+        font-size: 1.35rem;
+        line-height: 1;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0 .12rem;
+        transition: transform .08s ease
+      }
+
+      .z-star.is-active {
+        color: #f59e0b
+      }
+
+      .z-star:hover {
+        transform: scale(1.05)
+      }
+    </style>
+
+    <!-- Modal pop-up -->
+    <div id="z-profile-modal" class="fixed inset-0 z-[90] hidden">
+      <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" data-close=""></div>
+      <div class="relative z-10 min-h-full grid place-items-center p-4">
+        <div class="w-full max-w-3xl rounded-3xl bg-white border border-gray-200 shadow-2xl overflow-hidden">
+          <div class="flex items-center justify-between px-5 py-4 border-b">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-900"></span>
+              <h3 id="z-p-name" class="font-semibold tracking-wide text-sm">Perfil</h3>
+            </div>
+            <button data-close=""
+              class="px-3 py-1.5 rounded-full border border-gray-300 text-xs hover:bg-gray-50">Cerrar</button>
+          </div>
+          <div class="grid md:grid-cols-[260px,1fr]">
+            <!-- izquierda: foto y bio -->
+            <aside class="p-5 border-r">
+              <img id="z-p-photo" src="" alt="Foto" class="w-full h-56 object-cover rounded-2xl border">
+              <div class="mt-3">
+                <div class="text-sm text-gray-600"><span class="font-medium">Rol:</span> <span id="z-p-rol">—</span>
+                </div>
+                <div class="text-sm text-gray-600"><span class="font-medium">Zona:</span> <span id="z-p-zona">—</span>
+                </div>
+              </div>
+              <p id="z-p-desc" class="mt-3 text-sm text-gray-700"></p>
+              <div class="mt-3">
+                <h4 class="font-medium text-sm">Experiencia</h4>
+                <ul id="z-p-exp" class="mt-1 text-sm text-gray-700 list-disc pl-4 space-y-0.5"></ul>
+              </div>
+            </aside>
+
+            <!-- derecha: rating + comentarios -->
+            <section class="p-5">
+              <div class="flex items-end justify-between gap-3">
+                <div>
+                  <div class="text-sm text-gray-600">Promedio</div>
+                  <div class="flex items-center gap-2">
+                    <div id="z-p-stars" class="text-yellow-600 text-lg">☆☆☆☆☆</div>
+                    <div id="z-p-avg" class="text-xl font-semibold">0.0</div>
+                    <div class="text-xs text-gray-500">(<span id="z-p-count">0</span>)</div>
+                  </div>
+                </div>
+                <div class="text-3xl select-none">🐶🐱</div>
+              </div>
+
+              <div class="mt-4 p-4 rounded-2xl border bg-gray-50">
+                <h5 class="font-medium text-sm">Dejar una valoración</h5>
+                <div class="mt-2 grid sm:grid-cols-2 gap-2">
+                  <input id="z-r-user" class="rounded-xl border px-3 py-2 text-sm" placeholder="Tu nombre (opcional)">
+                  <select id="z-r-service" class="rounded-xl border px-3 py-2 text-sm">
+                    <option>Transporte Veterinario</option>
+                    <option>Guardería</option>
+                    <option>Viaje Largo</option>
+                  </select>
+                </div>
+                <div class="mt-2 flex items-center" role="radiogroup" aria-label="Calificación por estrellas">
+                  <button type="button" class="z-star" data-star="1" aria-label="1 estrella" aria-checked="false"
+                    role="radio">☆</button>
+                  <button type="button" class="z-star" data-star="2" aria-label="2 estrellas" aria-checked="false"
+                    role="radio">☆</button>
+                  <button type="button" class="z-star" data-star="3" aria-label="3 estrellas" aria-checked="false"
+                    role="radio">☆</button>
+                  <button type="button" class="z-star" data-star="4" aria-label="4 estrellas" aria-checked="false"
+                    role="radio">☆</button>
+                  <button type="button" class="z-star" data-star="5" aria-label="5 estrellas" aria-checked="false"
+                    role="radio">☆</button>
+                  <input id="z-r-value" type="hidden" value="0">
+                </div>
+                <textarea id="z-r-text" rows="3" class="mt-2 w-full rounded-xl border px-3 py-2 text-sm"
+                  placeholder="Comentario…"></textarea>
+                <button id="z-r-send" class="mt-3 px-4 py-2 rounded-xl bg-black text-white text-sm">Enviar</button>
+              </div>
+
+              <div class="mt-4">
+                <h5 class="font-medium text-sm">Últimas reseñas</h5>
+                <div id="z-p-reviews" class="mt-2 space-y-2 max-h-[240px] overflow-y-auto pr-1"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const $ = s => document.querySelector(s);
+        const $$ = s => Array.from(document.querySelectorAll(s));
+        const fmt = ts => new Date(ts).toLocaleDateString('es-CL');
+
+        // ===== Datos hardcodeados de perfiles =====
+        const PROFILES = [
+          {
+            id: 'W1',
+            nombre: 'Claudia',
+            rol: 'Transportista',
+            zona: 'Concepción',
+            photo: '/assets/img/mujer1.png',
+            rating: 4.9,
+            comment: '“Puntualísima y muy cariñosa con Luna. ¡10/10!”',
+            desc: 'Estudiante de Medicina Veterinaria, enfocada en bienestar animal y manejo seguro en traslados.',
+            exp: ['2 años en traslados clínicos', 'Curso de primeros auxilios veterinarios', 'Voluntaria en rescate felino']
+          },
+          {
+            id: 'W2',
+            nombre: 'Diego',
+            rol: 'Cuidador',
+            zona: 'Hualpén',
+            photo: 'https://images.unsplash.com/photo-1607746882042-944635dfe10e?q=80&w=800&auto=format&fit=crop',
+            rating: 4.7,
+            comment: '“Rocky volvió feliz. Me mandó fotos todo el día.”',
+            desc: 'Estudiante de Zootecnia; le apasiona la etología canina y la fotografía de mascotas.',
+            exp: ['Guardería diurna (1.5 años)', 'Manejo de ansiedad por separación', 'Reportes fotográficos para dueños']
+          },
+          {
+            id: 'W3',
+            nombre: 'Martín',
+            rol: 'Transportista',
+            zona: 'Talcahuano',
+            photo: 'https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?q=80&w=800&auto=format&fit=crop',
+            rating: 4.8,
+            comment: '“Ruta rápida, auto impecable y seguro para mi gato.”',
+            desc: 'Técnico veterinario en formación; meticuloso con higiene y confort del vehículo.',
+            exp: ['Traslados largos interurbanos', 'Protocolos de limpieza y desinfección', 'Experiencia con gatos nerviosos']
+          },
+          {
+            id: 'W4',
+            nombre: 'Carla',
+            rol: 'Cuidadora',
+            zona: 'San Pedro de la Paz',
+            photo: '/assets/img/mujer2.png',
+            rating: 5.0,
+            comment: '“Guardería perfecta. Atención y cariño en cada detalle.”',
+            desc: 'Estudiante de Enfermería Veterinaria; amante de los paseos y el enriquecimiento ambiental.',
+            exp: ['Rutinas de enriquecimiento', 'Administración básica de fármacos', 'Seguimiento por WhatsApp con dueños']
+          },
+          {
+            id: 'W5',
+            nombre: 'Gonzalo',
+            rol: 'Transportista',
+            zona: 'Chiguayante',
+            photo: 'https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?q=80&w=800&auto=format&fit=crop',
+            rating: 4.6,
+            comment: '“Seguimiento GPS y comunicación excelente.”',
+            desc: 'Ingeniería en Transporte (est.) con foco en logística y seguridad de mascotas.',
+            exp: ['Rutas optimizadas con GPS', 'Asientos con anclaje y kennels', 'Comunicación proactiva con dueños']
+          },
+          {
+            id: 'W6',
+            nombre: 'Valentina',
+            rol: 'Cuidadora',
+            zona: 'Concepción',
+            photo: '/assets/img/mujer3.png',
+            rating: 4.9,
+            comment: '“Mi perrita Miel se quedó dormida en sus brazos 😍.”',
+            desc: 'Estudiante de Medicina Veterinaria; paciencia infinita y juegos cognitivos.',
+            exp: ['Cachorros y adultos senior', 'Paseos controlados', 'Reportes con video cortos']
+          }
+        ];
+
+        // ===== Storage simple para reseñas por perfil =====
+        const LS_KEY = 'zProfileReviews';
+        function loadReviews() {
+          try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function saveReviews(map) { localStorage.setItem(LS_KEY, JSON.stringify(map)); }
+        function pushReview(id, review) {
+          const map = loadReviews();
+          if (!map[id]) map[id] = [];
+          map[id].push(review);
+          saveReviews(map);
+        }
+
+        // ===== Helpers visuales =====
+        const starBar = (n) => {
+          const r = Math.round(n);
+          return '★'.repeat(r) + '☆'.repeat(5 - r);
+        };
+        const computeAvg = (base, extra) => {
+          const arr = [];
+          if (base) arr.push(base);
+          if (extra && extra.length) arr.push(...extra.map(x => x.valor));
+          return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+        };
+
+        // ===== Render de tarjetas en pista (duplicado para loop) =====
+        function renderTrack() {
+          const track = $('#z-track');
+          const mkCard = (p) => `
+      <li class="z-card">
+        <button class="z-inner text-left" data-open="${p.id}" aria-label="Abrir perfil de ${p.nombre}">
+          <img src="${p.photo}" alt="${p.nombre} – ${p.rol}" class="z-photo">
+          <div class="z-info">
+            <div class="z-top">
+              <h3 class="font-semibold truncate">${p.nombre}</h3>
+              <span class="z-role">${p.rol}</span>
+            </div>
+            <div class="z-rating" aria-label="${p.rating.toFixed(1)} de 5">${starBar(p.rating)} <span class="z-num">${p.rating.toFixed(1)}</span></div>
+            <p class="z-comment">${p.comment}</p>
+          </div>
+        </button>
+      </li>`;
+          // duplicamos lista para loop
+          track.innerHTML = PROFILES.map(mkCard).join('') + PROFILES.map(mkCard).join('');
+
+          // eventos abrir modal
+          track.querySelectorAll('[data-open]').forEach(b => {
+            b.addEventListener('click', () => openModal(b.dataset.open));
+          });
+        }
+
+        // ===== Modal =====
+        const modal = $('#z-profile-modal');
+        function closeModal() { modal.classList.add('hidden'); }
+        modal.addEventListener('click', e => { if (e.target.hasAttribute('data-close')) closeModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+        // estado temporal de selección
+        let currentId = null;
+
+        function openModal(id) {
+          currentId = id;
+          const p = PROFILES.find(x => x.id === id);
+          if (!p) return;
+          const map = loadReviews();
+          const rs = map[id] || [];
+
+          // Llenar datos
+          $('#z-p-name').textContent = p.nombre;
+          $('#z-p-photo').src = p.photo;
+          $('#z-p-photo').alt = `Foto de ${p.nombre}`;
+          $('#z-p-rol').textContent = p.rol;
+          $('#z-p-zona').textContent = p.zona;
+          $('#z-p-desc').textContent = p.desc;
+          const ul = $('#z-p-exp'); ul.innerHTML = p.exp.map(x => `<li>${x}</li>`).join('');
+
+          const avg = computeAvg(p.rating, rs);
+          $('#z-p-avg').textContent = avg.toFixed(1);
+          $('#z-p-count').textContent = String(rs.length);
+          $('#z-p-stars').textContent = starBar(avg);
+
+          // Reseñas
+          const box = $('#z-p-reviews');
+          box.innerHTML = rs.slice(-6).reverse().map(r => `
+      <div class="p-2 rounded-lg border bg-white">
+        <div class="text-xs text-gray-500">${fmt(r.createdAt)} — ${r.user}</div>
+        <div class="text-sm">${'★'.repeat(r.valor)}${'☆'.repeat(5 - r.valor)} — ${r.comentario || ''}</div>
+      </div>
+    `).join('') || `<div class="text-sm text-gray-500">Sin reseñas aún.</div>`;
+
+          // reset form
+          $('#z-r-user').value = '';
+          $('#z-r-text').value = '';
+          setStars(0);
+
+          modal.classList.remove('hidden');
+        }
+
+        // Estrellas del formulario
+        const stars = $$('.z-star');
+        const hiddenVal = $('#z-r-value');
+        function setStars(n) {
+          hiddenVal.value = String(n);
+          stars.forEach(s => {
+            const k = Number(s.dataset.star);
+            s.classList.toggle('is-active', k <= n);
+            s.setAttribute('aria-checked', String(k === n));
+            s.textContent = k <= n ? '★' : '☆';
+          });
+        }
+        stars.forEach(btn => {
+          btn.addEventListener('mouseenter', () => {
+            const n = Number(btn.dataset.star);
+            stars.forEach(s => s.classList.toggle('is-active', Number(s.dataset.star) <= n));
+          });
+          btn.addEventListener('mouseleave', () => setStars(Number(hiddenVal.value || '0')));
+          btn.addEventListener('click', () => setStars(Number(btn.dataset.star)));
+          btn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setStars(Number(btn.dataset.star)); }
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setStars(Math.min(5, Number(hiddenVal.value || '0') + 1)); }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setStars(Math.max(1, Number(hiddenVal.value || '0') - 1)); }
+          });
+        });
+
+        // Enviar review
+        $('#z-r-send').addEventListener('click', () => {
+          const valor = Number(hiddenVal.value || '0');
+          if (!valor) { alert('Selecciona una calificación.'); return; }
+          const user = ($('#z-r-user').value || 'Anónimo').trim();
+          const comentario = $('#z-r-text').value.trim();
+          const servicio = $('#z-r-service').value;
+
+          pushReview(currentId, {
+            user, valor, comentario, servicio,
+            createdAt: new Date().toISOString()
+          });
+
+          // refrescar modal (promedio y lista)
+          openModal(currentId);
+
+          // pequeño toast
+          const t = document.createElement('div');
+          t.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-emerald-600 text-white shadow';
+          t.textContent = '¡Gracias por tu valoración! 🐾';
+          document.body.appendChild(t);
+          setTimeout(() => { t.remove(); }, 1600);
+        });
+
+        // init
+        renderTrack();
+      })();
+    </script>
+    <!-- === END: Carrusel + Pop-up de perfiles con valoración === -->
+
+
+
+
+    <!-- ABOUT -->
+    <section id="sobre" class="border-t border-base-200">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div class="grid md:grid-cols-12 gap-10 items-center">
+          <div class="md:col-span-5 fade-up">
+            <div class="aspect-[4/5] rounded-3xl overflow-hidden shadow-soft bg-base-100">
+              <img class="w-full h-full object-cover" alt="Retrato" src="assets/img/rosa.jpg">
+            </div>
+          </div>
+          <div class="md:col-span-7 fade-up">
+            <h2 class="text-2xl md:text-3xl font-semibold tracking-tight">Sobre mí</h2>
+            <p class="mt-4 text-base-600 leading-relaxed">
+              Soy <strong>Rosa Villanueva Santillan</strong>, Desarrollador Frontend con experiencia en diseño de
+              interfaz, desarrollo HTML/CSS y mejora de la experiencia de usuario.
+            </p>
+            <ul class="mt-6 space-y-2 text-sm text-base-600">
+              <li>— RUT: 23216834-K</li>
+              <li>— Cargo: Desarrollador Frontend</li>
+              <li>— Aportes: Diseño de interfaz, desarrollo HTML/CSS, experiencia de usuario</li>
+            </ul>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE CTA -->
+    <section id="cta-marquee" class="border-t border-base-200 bg-white">
+      <div class="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-20 md:py-24">
+        <div class="marquee select-none space-y-6">
+          <div class="marquee__row marquee__row--rtl">
+            <div class="marquee__track">
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">¡Adopta amor, adopta
+                una mascota!</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Cuidar de ellos es
+                cuidar del mundo</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Ellos no hablan, pero
+                su amor lo dice todo</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Amor peludo en cada
+                mirada</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">¡Adopta, protege y ama
+                sin condición!</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Tu mejor amigo te está
+                esperando</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Porque cada vida
+                cuenta</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Cuidar de ellos es
+                cuidar del mundo</span>
+            </div>
+          </div>
+          <div class="marquee__row marquee__row--ltr">
+            <div class="marquee__track">
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Ellos no hablan, pero
+                su amor lo dice todo</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Cuidar de ellos es
+                cuidar del mundo</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Ellos no hablan, pero
+                su amor lo dice todo</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Amor peludo en cada
+                mirada</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">¡Adopta, protege y ama
+                sin condición!</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Tu mejor amigo te está
+                esperando</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Porque cada vida
+                cuenta</span>
+              <span class="text-[11vw] md:text-[8vw] font-semibold tracking-tight text-[#2b1544]">Cuidar de ellos es
+                cuidar del mundo</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contacto" class="border-t border-base-200 bg-white">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div class="grid md:grid-cols-2 gap-10">
+          <div class="fade-up">
+            <h2 class="text-2xl md:text-3xl font-semibold tracking-tight">¡Agenda un viaje para tu mascota!</h2>
+            <p class="mt-4 text-base-600">Cuéntanos detalles de tu mascota y coordinamos el servicio.</p>
+            <div class="mt-6 grid sm:grid-cols-2 gap-4 text-sm">
+              <div class="p-5 rounded-2xl border border-base-200">
+                <div class="text-base-500">Redes</div><a href="#" class="font-medium">Instagram / Facebook</a>
+              </div>
+              <div class="p-5 rounded-2xl border border-base-200">
+                <div class="text-base-500">Instagram</div>
+                <a href="#" class="font-medium">@rosa</a>
+              </div>
+            </div>
+          </div>
+          <form class="fade-up space-y-4" onsubmit="event.preventDefault(); alert('¡Gracias! Me pondré en contacto.');">
+            <div>
+              <label class="block text-sm text-base-600 mb-1">Nombre</label>
+              <input class="w-full rounded-xl border border-base-300 px-3 py-2" placeholder="Tu nombre" required />
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm text-base-600 mb-1">Email</label>
+                <input type="email" class="w-full rounded-xl border border-base-300 px-3 py-2"
+                  placeholder="tucorreo@ejemplo.com" required />
+              </div>
+              <div>
+                <label class="block text-sm text-base-600 mb-1">Tipo de servicio</label>
+                <select class="w-full rounded-xl border border-base-300 px-3 py-2">
+                  <option>Servicio de Traslado</option>
+                  <option>Guardería</option>
+                  <option>Servicio de Guia</option>
+                  <option>Soporte &amp; Emergencias</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm text-base-600 mb-1">Mensaje</label>
+              <textarea class="w-full rounded-xl border border-base-300 px-3 py-2 h-32"
+                placeholder="Cuéntame brevemente..." required></textarea>
+            </div>
+            <button class="px-4 py-2 rounded-full bg-black text-white text-sm font-medium shadow-soft">Solicitar
+              Servicio</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-base-200">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 text-sm text-base-600">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p>© <span id="year"></span> Todos los derechos reservados</p>
+          <div class="flex items-center gap-4">
+            <a class="hover:opacity-70" href="#">Privacidad</a>
+            <a class="hover:opacity-70" href="#">Términos</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- MODAL -->
+    <div id="modal-proyecto" class="fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-black/50" data-close=""></div>
+      <div class="relative z-10 mx-auto max-w-4xl mt-24 p-4">
+        <div class="bg-white rounded-3xl shadow-soft overflow-hidden">
+          <div class="flex items-start justify-between p-6 border-b border-base-200">
+            <div>
+              <h3 class="text-xl font-semibold">Servicio de Traslado</h3>
+              <p class="text-sm text-base-600">Traslados veterinarios seguros y cómodos, de 30 a 60 minutos, con
+                atención especializada.</p>
+            </div>
+            <button class="rounded-full border border-base-300 px-3 py-1 text-sm" data-close="">Cerrar</button>
+          </div>
+          <div class="p-6 space-y-6">
+            <div class="grid md:grid-cols-2 gap-6">
+              <img class="rounded-2xl w-full h-64 object-cover" alt="Detalle 1" src="assets/img/foto2.png" />
+              <img class="rounded-2xl w-full h-64 object-cover" alt="Detalle 2" src="assets/img/foto1.png" />
+            </div>
+            <p class="text-sm text-base-600">Traslados de 30–60 minutos con atención y seguridad.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- JS: animaciones simples, filtros y modal -->
+  <script>
+    // año footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // revelar elementos al hacer scroll
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) e.target.classList.add('reveal');
+      }
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // filtros por data-tags
+    const cards = Array.from(document.querySelectorAll('.work-card'));
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('bg-black', 'text-white'));
+        btn.classList.add('bg-black', 'text-white');
+        cards.forEach(card => {
+          const tags = card.dataset.tags.split(' ');
+          const show = (f === '*') || tags.includes(f);
+          card.style.display = show ? '' : 'none';
+        });
+      });
+    });
+
+    // modal básico
+    const modal = document.getElementById('modal-proyecto');
+    document.querySelectorAll('.open-modal').forEach(link => {
+      link.addEventListener('click', (e) => {
+        modal.classList.remove('hidden');
+      });
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target.matches('[data-close]') || e.target === modal.firstElementChild) {
+        modal.classList.add('hidden');
+      }
+    });
+
+    // --- Hover 3D + parallax imagen y glare ---
+    const cards3d = document.querySelectorAll('.card3d');
+    cards3d.forEach(card => {
+      const inner = card.querySelector('.card3d-inner');
+      const img = card.querySelector('img');
+      const glare = card.querySelector('.glare');
+      let rect;
+      function onMove(e) {
+        rect = rect || card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width; // 0..1
+        const y = (e.clientY - rect.top) / rect.height;
+        const rotX = (0.5 - y) * 10; // tilt máximo 10º
+        const rotY = (x - 0.5) * 12;
+        inner.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+        if (img) { img.style.transform = `scale(1.06) translate(${(x - 0.5) * 10}px, ${(y - 0.5) * 10}px)`; }
+        if (glare) { glare.style.setProperty('--mx', `${x * 100}%`); glare.style.setProperty('--my', `${y * 100}%`); }
+      }
+      function onLeave() {
+        rect = null; inner.style.transform = ''; if (img) { img.style.transform = ''; }
+      }
+      card.addEventListener('mousemove', onMove);
+      card.addEventListener('mouseleave', onLeave);
+    });
+
+    // Ocultar la primera sección (remolino) cuando inicie la segunda, una sola vez
+    (function () {
+      const first = document.getElementById('intro-final1');
+      const second = document.getElementById('seccion-double');
+      if (!first || !second || !('IntersectionObserver' in window)) return;
+      try {
+        const onceHide = (entries, obs) => {
+          entries.forEach(e => {
+            if (e.isIntersecting) {
+              first.classList.add('ocultar-final1');
+              first.style.display = 'none';
+              obs.disconnect();
+            }
+          });
+        };
+        const io = new IntersectionObserver(onceHide, { root: null, threshold: 0.08 });
+        io.observe(second);
+      } catch (err) { /* noop */ }
+    })();
+  </script>
+
+
+  <!-- === BEGIN: Módulo unificado Reserva + Pago con mapa Leaflet (Región de Concepción) === -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    /* FAB fijo (se mantiene) */
+    #z-allinFAB {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2147483647;
+      /* bien por encima de todo */
+    }
+
+    /* Sheet */
+    #z-allinSheet[aria-hidden="true"] {
+      display: none
+    }
+
+    #z-allinSheet[aria-hidden="false"] {
+      display: grid
+    }
+
+    .leaflet-container {
+      border-radius: 1rem
+    }
+
+    .z-stepper small {
+      font-variant-numeric: tabular-nums
+    }
+
+    /* Autocomplete */
+    .z-sug {
+      list-style: none;
+      margin: 0;
+      padding: .25rem
+    }
+
+    .z-sug li {
+      padding: .5rem .75rem;
+      cursor: pointer;
+      border-radius: .65rem
+    }
+
+    .z-sug li:hover {
+      background: #f3f4f6
+    }
+
+    .z-kbd {
+      border: 1px solid #d1d5db;
+      border-radius: .375rem;
+      padding: .1rem .3rem;
+      font-size: .75rem
+    }
+  </style>
+
+  <button id="z-allinFAB" aria-label="Reservar y pagar"
+    class="group flex items-center gap-2 rounded-full bg-black text-white shadow-soft px-3 py-3 transition-all hover:px-4">
+    <!-- Patita -->
+    <span class="text-lg">🐾</span>
+    <span class="fab-label max-w-0 overflow-hidden whitespace-nowrap opacity-0 -translate-x-1
+               group-hover:max-w-[180px] group-hover:opacity-100 group-hover:translate-x-0
+               transition-all duration-300 text-sm font-medium">Reservar / Pagar</span>
+  </button>
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+
+      #z-allinFAB,
+      #z-allinFAB .fab-label {
+        transition: none !important
+      }
+    }
+  </style>
+
+  <aside id="z-allinSheet" aria-hidden="true" class="fixed inset-0 z-[9998] grid grid-cols-1 md:grid-cols-[1fr,460px]">
+    <div data-close class="hidden md:block bg-black/50"></div>
+    <div class="relative ml-auto h-full w-full md:w-[460px] bg-white shadow-2xl grid grid-rows-[auto,1fr,auto]">
+      <!-- Header -->
+      <div class="flex items-center justify-between p-4 border-b border-base-200">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full"></span>
+          <h3 class="font-semibold">Reserva y pago</h3>
+        </div>
+        <button data-close class="rounded-full border border-base-300 px-3 py-1 text-sm">Cerrar</button>
+      </div>
+
+      <!-- Contenido -->
+      <div class="overflow-y-auto p-4 sm:p-6">
+        <!-- Stepper -->
+        <div class="z-stepper mb-4 flex items-center justify-between text-xs text-base-500">
+          <div data-s-dot="1" class="flex items-center gap-2"><span
+              class="w-5 h-5 grid place-items-center rounded-full border">1</span> Trayecto</div>
+          <div data-s-dot="2" class="flex items-center gap-2"><span
+              class="w-5 h-5 grid place-items-center rounded-full border">2</span> Mascota</div>
+          <div data-s-dot="3" class="flex items-center gap-2"><span
+              class="w-5 h-5 grid place-items-center rounded-full border">3</span> Contacto</div>
+          <div data-s-dot="4" class="flex items-center gap-2"><span
+              class="w-5 h-5 grid place-items-center rounded-full border">4</span> Pago</div>
+        </div>
+
+        <form id="z-flow" class="space-y-6">
+          <!-- PASO 1: Trayecto con mapa + autocompletar y direcciones guardadas -->
+          <section data-step="1" class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-semibold">1. Trayecto </h4>
+              <span class="text-[11px] px-2 py-1 rounded-full bg-base-100 border border-base-200">Arrastra los pines
+                🐾</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="relative">
+                <label class="text-sm">Origen</label>
+                <div class="mt-1 flex gap-2">
+                  <input id="z-origenTxt" class="w-full rounded-xl border border-base-300 px-3 py-2"
+                    placeholder="Ej: Av. Colón 123, Hualpén">
+                  <button id="z-origenSave" type="button"
+                    class="shrink-0 px-3 rounded-xl border border-base-300 hover:bg-base-50"
+                    title="Guardar dirección">★</button>
+                </div>
+                <ul id="z-origenSug"
+                  class="z-sug absolute z-10 left-0 right-0 mt-1 hidden max-h-52 overflow-auto rounded-xl border bg-white shadow">
+                </ul>
+                <select id="z-origenBook" class="mt-2 w-full rounded-xl border border-base-300 px-3 py-2 text-sm">
+                  <option value="">— Direcciones guardadas —</option>
+                </select>
+              </div>
+
+              <div class="relative">
+                <label class="text-sm">Destino</label>
+                <div class="mt-1 flex gap-2">
+                  <input id="z-destinoTxt" class="w-full rounded-xl border border-base-300 px-3 py-2"
+                    placeholder="Ej: Plaza de Armas, Concepción">
+                  <button id="z-destinoSave" type="button"
+                    class="shrink-0 px-3 rounded-xl border border-base-300 hover:bg-base-50"
+                    title="Guardar dirección">★</button>
+                </div>
+                <ul id="z-destinoSug"
+                  class="z-sug absolute z-10 left-0 right-0 mt-1 hidden max-h-52 overflow-auto rounded-xl border bg-white shadow">
+                </ul>
+                <select id="z-destinoBook" class="mt-2 w-full rounded-xl border border-base-300 px-3 py-2 text-sm">
+                  <option value="">— Direcciones guardadas —</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 -mb-2 text-xs text-base-600">
+              <button id="z-geoBtn" type="button" class="px-3 py-1.5 rounded-full border border-base-300">Usar mi
+                ubicación</button>
+              
+            </div>
+
+            <div id="z-map" class="w-full h-64 rounded-2xl border border-base-200"></div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-sm">Fecha
+                <input id="z-fecha" type="date" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2">
+              </label>
+              <label class="text-sm">Hora
+                <input id="z-hora" type="time" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2">
+              </label>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <label class="text-sm">Distancia (km)
+                <input id="z-km" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2" inputmode="decimal"
+                  readonly>
+              </label>
+              <label class="text-sm">Tiempo (min)
+                <input id="z-min" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2" inputmode="numeric"
+                  readonly>
+              </label>
+              <label class="text-sm">Tamaño
+                <select id="z-size" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2">
+                  <option>Mediano</option>
+                  <option>Pequeño</option>
+                  <option>Grande</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-base-600">Tarifa estimada</span>
+              <div class="text-right">
+                <div id="z-precio" class="font-semibold">—</div>
+                <small class="text-base-500">CLP</small>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end">
+              <button type="button" data-next
+                class="px-4 py-2 rounded-full bg-black text-white text-sm font-medium">Continuar</button>
+            </div>
+          </section>
+
+          <!-- PASO 2: Mascota -->
+          <section data-step="2" class="space-y-4 hidden">
+            <h4 class="font-semibold">2. Mascota</h4>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-sm">Tipo
+                <select id="z-tipo" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2">
+                  <option>Perro</option>
+                  <option>Gato</option>
+                  <option>Hurón</option>
+                  <option>Otro</option>
+                </select>
+              </label>
+              <label class="text-sm">Nombre
+                <input id="z-nombreMasc" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2"
+                  placeholder="Luna">
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-sm">Edad (años)
+                <input id="z-edadMasc" inputmode="numeric"
+                  class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2" placeholder="3">
+              </label>
+              <label class="text-sm">Consideraciones
+                <input id="z-notas" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2"
+                  placeholder="Medicamentos, transportín, etc.">
+              </label>
+            </div>
+            <div class="flex items-center justify-between">
+              <button type="button" data-prev
+                class="px-4 py-2 rounded-full border border-base-300 text-sm">Volver</button>
+              <button type="button" data-next
+                class="px-4 py-2 rounded-full bg-black text-white text-sm">Continuar</button>
+            </div>
+          </section>
+
+          <!-- PASO 3: Contacto -->
+          <section data-step="3" class="space-y-4 hidden">
+            <h4 class="font-semibold">3. Tus datos</h4>
+            <label class="text-sm block">Nombre y apellido
+              <input id="z-nombre" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2"
+                placeholder="Tu nombre">
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-sm">Correo
+                <input id="z-email" type="email" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2"
+                  placeholder="tucorreo@ejemplo.com">
+              </label>
+              <label class="text-sm">Teléfono
+                <input id="z-fono" inputmode="tel" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2"
+                  placeholder="+56 9 1234 5678">
+              </label>
+            </div>
+
+            <div class="rounded-2xl border border-base-200 p-3 bg-base-50 text-sm">
+              <div class="flex items-center justify-between">
+                <span>Resumen</span>
+                <button type="button" id="z-editar1" class="text-xs underline">Editar trayecto</button>
+              </div>
+              <div id="z-resumen" class="mt-2 text-base-600 space-y-1"></div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <button type="button" data-prev
+                class="px-4 py-2 rounded-full border border-base-300 text-sm">Volver</button>
+              <button type="button" data-next class="px-4 py-2 rounded-full bg-black text-white text-sm">Ir a
+                pago</button>
+            </div>
+          </section>
+
+          <!-- PASO 4: Pago -->
+          <section data-step="4" class="space-y-4 hidden">
+            <h4 class="font-semibold">4. Pago</h4>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div class="p-3 rounded-xl border border-base-200">
+                <div class="text-base-600">Subtotal</div>
+                <div id="z-subtotal" class="font-medium">—</div>
+              </div>
+              <div class="p-3 rounded-xl border border-base-200">
+                <div class="text-base-600">Costo de servicio</div>
+                <div id="z-fee" class="font-medium">—</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl border border-base-200">
+              <span class="font-semibold">Total</span>
+              <span id="z-total" class="font-semibold">—</span>
+            </div>
+
+            <div class="mt-3 grid grid-cols-3 gap-2 text-sm" role="tablist">
+              <button
+                class="z-tab px-3 py-2 rounded-xl border border-base-300 data-[active=true]:bg-black data-[active=true]:text-white"
+                data-z-tab="tarjeta" data-active="true">Tarjeta</button>
+              <button class="z-tab px-3 py-2 rounded-xl border border-base-300"
+                data-z-tab="transferencia">Transferencia</button>
+              <button class="z-tab px-3 py-2 rounded-xl border border-base-300" data-z-tab="webpay">Webpay (CL)</button>
+            </div>
+
+            <div id="z-pane-tarjeta" class="mt-4 space-y-3">
+              <div class="p-3 rounded-xl border border-base-200 bg-base-50">
+                <div class="flex items-center justify-between">
+                  <div class="text-sm">
+                    <div class="font-medium">Tarjeta de crédito / débito</div>
+                    <div class="text-base-500">Visa, MasterCard, etc.</div>
+                  </div>
+                  <div class="flex gap-2 opacity-70 text-xs">
+                    <span class="px-2 py-1 rounded bg-white border">VISA</span>
+                    <span class="px-2 py-1 rounded bg-white border">MC</span>
+                    <span class="px-2 py-1 rounded bg-white border">AMEX</span>
+                  </div>
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <label class="text-sm">Nombre en la tarjeta
+                  <input class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2"
+                    placeholder="Rosa V. Santillan">
+                </label>
+                <label class="text-sm">N° de tarjeta
+                  <input id="z-cc" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2" inputmode="numeric"
+                    maxlength="19" placeholder="0000 0000 0000 0000">
+                </label>
+                <label class="text-sm">Vencimiento
+                  <input id="z-exp" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2" inputmode="numeric"
+                    maxlength="5" placeholder="MM/AA">
+                </label>
+                <label class="text-sm">CVC
+                  <input id="z-cvc" class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2" inputmode="numeric"
+                    maxlength="4" placeholder="123">
+                </label>
+              </div>
+            </div>
+
+            <div id="z-pane-transferencia" class="mt-4 hidden">
+              <div class="p-3 rounded-xl border border-base-200 bg-base-50 text-sm">
+                <div class="font-medium">Datos bancarios</div>
+                <ul class="mt-2 space-y-1 text-base-600">
+                  <li>Banco: Banco de Chile</li>
+                  <li>Tipo: Cuenta Vista</li>
+                  <li>Titular: ZOOLITO SPA</li>
+                  <li>RUT: 76.123.456-7</li>
+                  <li>N°: 123456789</li>
+                  <li>Email: pagos@zoolito.cl</li>
+                </ul>
+              </div>
+              <label class="text-sm block mt-3">Correo para comprobante
+                <input class="mt-1 w-full rounded-xl border border-base-300 px-3 py-2" placeholder="tu@correo.cl">
+              </label>
+            </div>
+
+            <div id="z-pane-webpay" class="mt-4 hidden text-sm">
+              <div class="p-3 rounded-xl border border-base-200 bg-base-50 flex items-center justify-between">
+                <div>
+                  <div class="font-medium">Webpay (Chile)</div>
+                  <p class="text-base-600">Continúa para procesar tu pago de forma segura.</p>
+                </div>
+                <span class="px-3 py-1 rounded bg-white border">WEBPAY</span>
+              </div>
+            </div>
+
+            <button id="z-pagar" type="button"
+              class="w-full px-4 py-3 rounded-2xl bg-emerald-600 text-white font-medium shadow">Pagar ahora</button>
+          </section>
+        </form>
+
+        <!-- Estado -->
+        <section id="z-estado" class="mt-6 hidden">
+          <div class="p-4 rounded-2xl border border-base-200 bg-base-50">
+            <div class="flex items-center gap-3">
+              <div id="z-estadoDot" class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div>
+              <div id="z-estadoTxt" class="text-sm font-medium">Procesando…</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="p-3 border-t border-base-200 text-xs text-base-500">
+        Protección de datos: usamos tu información solo para coordinar tu servicio.
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const $ = s => document.querySelector(s);
+      const $$ = s => Array.from(document.querySelectorAll(s));
+      const fmtCLP = n => new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
+
+      // abrir/cerrar
+      const sheet = $('#z-allinSheet');
+      const fab = $('#z-allinFAB');
+      const open = () => sheet.setAttribute('aria-hidden', 'false');
+      const close = () => sheet.setAttribute('aria-hidden', 'true');
+      fab.addEventListener('click', open);
+      sheet.addEventListener('click', e => { if (e.target.hasAttribute('data-close')) close(); });
+
+      // pasos
+      let step = 1;
+      const showStep = n => {
+        step = Math.max(1, Math.min(4, n));
+        $$('[data-step]').forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== step));
+        $$('[data-s-dot]').forEach(d => {
+          const i = Number(d.dataset.sDot);
+          const b = d.querySelector('span');
+          b.className = 'w-5 h-5 grid place-items-center rounded-full border';
+          if (i < step) b.className += ' bg-emerald-600 text-white border-emerald-600';
+          if (i === step) b.className += ' bg-black text-white border-black';
+        });
+        if (step === 3) renderResumen();
+        if (step === 4) renderTotales();
+      };
+      document.getElementById('z-flow').addEventListener('click', e => {
+        const next = e.target.closest('[data-next]');
+        const prev = e.target.closest('[data-prev]');
+        if (next) { if (validateStep(step)) showStep(step + 1); }
+        if (prev) { showStep(step - 1); }
+      });
+      $('#z-editar1')?.addEventListener('click', () => showStep(1));
+
+      // fecha/hora por defecto
+      const today = new Date();
+      const yyyy = today.getFullYear(), mm = String(today.getMonth() + 1).padStart(2, '0'), dd = String(today.getDate()).padStart(2, '0');
+      $('#z-fecha').value = `${yyyy}-${mm}-${dd}`;
+      $('#z-hora').value = new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5);
+
+      // ---------- MAPA Leaflet (Gran Concepción) ----------
+      // Bounding box aprox (lonW,latS,lonE,latN)
+      const VIEWBOX = [-73.20, -36.95, -72.90, -36.70];
+      const map = L.map('z-map', { zoomControl: true, attributionControl: true })
+        .setView([-36.825, -73.05], 12);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        detectRetina: true,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+
+      // pines arrastrables
+      const mkA = L.marker([-36.794, -73.110], { draggable: true }).addTo(map).bindTooltip('Origen 🐾', { permanent: true, direction: 'top' });
+      const mkB = L.marker([-36.826, -73.049], { draggable: true }).addTo(map).bindTooltip('Destino 🐾', { permanent: true, direction: 'top' });
+      let line = L.polyline([mkA.getLatLng(), mkB.getLatLng()], { weight: 4, opacity: .6 }).addTo(map);
+      map.fitBounds(line.getBounds(), { padding: [20, 20] });
+
+      // geocoding helpers (Nominatim)
+      const NOMI_BASE = 'https://nominatim.openstreetmap.org';
+      const NOMI_QS = '&format=jsonv2&addressdetails=1&limit=5&countrycodes=cl&bounded=1'
+        + `&viewbox=${VIEWBOX[0]},${VIEWBOX[3]},${VIEWBOX[2]},${VIEWBOX[1]}`;
+      const debounce = (fn, ms = 300) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+      async function geocode(q) {
+        const url = `${NOMI_BASE}/search?q=${encodeURIComponent(q)}${NOMI_QS}`;
+        const r = await fetch(url, { headers: { 'Accept-Language': 'es-CL' } });
+        return r.ok ? r.json() : [];
+      }
+      async function reverse(latlng) {
+        const url = `${NOMI_BASE}/reverse?format=jsonv2&lat=${latlng.lat}&lon=${latlng.lng}&zoom=18&addressdetails=1`;
+        const r = await fetch(url, { headers: { 'Accept-Language': 'es-CL' } });
+        return r.ok ? r.json() : null;
+      }
+
+      // distancia/tiempo/precio
+      function haversine(a, b) { const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lng - a.lng) * Math.PI / 180, lat1 = a.lat * Math.PI / 180, lat2 = b.lat * Math.PI / 180, x = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+      function estimate() {
+        const km = haversine(mkA.getLatLng(), mkB.getLatLng());
+        const min = Math.max(6, Math.round((km / 25) * 60)); // 25 km/h urbana
+        $('#z-km').value = (Math.round(km * 10) / 10).toString().replace('.', ',');
+        $('#z-min').value = String(min);
+        const size = $('#z-size').value || 'Mediano';
+        const base = 2500, porKm = 800, porMin = 60, factor = size === 'Pequeño' ? 0.95 : size === 'Grande' ? 1.15 : 1;
+        const total = Math.max(2000, Math.round((base + km * porKm + min * porMin) * factor));
+        $('#z-precio').textContent = fmtCLP(total);
+        return total;
+      }
+      function redraw() {
+        line.setLatLngs([mkA.getLatLng(), mkB.getLatLng()]);
+        estimate();
+      }
+      mkA.on('drag', redraw);
+      mkB.on('drag', redraw);
+      mkA.on('dragend', async () => { const j = await reverse(mkA.getLatLng()); if (j?.display_name) $('#z-origenTxt').value = j.display_name; });
+      mkB.on('dragend', async () => { const j = await reverse(mkB.getLatLng()); if (j?.display_name) $('#z-destinoTxt').value = j.display_name; });
+
+      map.on('click', e => {
+        if (e.originalEvent.altKey) { mkA.setLatLng(e.latlng); } else { mkB.setLatLng(e.latlng); }
+        redraw();
+      });
+
+      // Autocompletar (listas)
+      function renderSug(listEl, results, onPick) {
+        listEl.innerHTML = '';
+        if (!results.length) { listEl.classList.add('hidden'); return; }
+        results.forEach(r => {
+          const li = document.createElement('li');
+          li.textContent = r.display_name;
+          li.addEventListener('click', () => { onPick(r); listEl.classList.add('hidden'); });
+          listEl.appendChild(li);
+        });
+        listEl.classList.remove('hidden');
+      }
+
+      const doGeoOrigen = debounce(async () => {
+        const q = $('#z-origenTxt').value.trim();
+        if (!q) { $('#z-origenSug').classList.add('hidden'); return; }
+        const res = await geocode(q);
+        renderSug($('#z-origenSug'), res, (r) => {
+          const ll = L.latLng(r.lat, r.lon);
+          mkA.setLatLng(ll); map.panTo(ll); redraw();
+          $('#z-origenTxt').value = r.display_name;
+        });
+      }, 350);
+
+      const doGeoDestino = debounce(async () => {
+        const q = $('#z-destinoTxt').value.trim();
+        if (!q) { $('#z-destinoSug').classList.add('hidden'); return; }
+        const res = await geocode(q);
+        renderSug($('#z-destinoSug'), res, (r) => {
+          const ll = L.latLng(r.lat, r.lon);
+          mkB.setLatLng(ll); map.panTo(ll); redraw();
+          $('#z-destinoTxt').value = r.display_name;
+        });
+      }, 350);
+
+      $('#z-origenTxt').addEventListener('input', doGeoOrigen);
+      $('#z-destinoTxt').addEventListener('input', doGeoDestino);
+      document.addEventListener('click', (e) => {
+        if (!$('#z-origenSug').contains(e.target) && e.target !== $('#z-origenTxt')) $('#z-origenSug').classList.add('hidden');
+        if (!$('#z-destinoSug').contains(e.target) && e.target !== $('#z-destinoTxt')) $('#z-destinoSug').classList.add('hidden');
+      });
+
+      // Guardado de direcciones (localStorage)
+      function loadBook(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } }
+      function saveBook(key, arr) { localStorage.setItem(key, JSON.stringify(arr.slice(0, 25))); }
+      function updateSelect(sel, items) {
+        sel.innerHTML = '<option value="">— Direcciones guardadas —</option>' +
+          items.map((it, i) => `<option value="${i}">${it.label}</option>`).join('');
+      }
+      function currentLabel(input, ll) { return input.value.trim() || `${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`; }
+
+      const ORI_KEY = 'zDirOrigen', DES_KEY = 'zDirDestino';
+      let oriBook = loadBook(ORI_KEY), desBook = loadBook(DES_KEY);
+      updateSelect($('#z-origenBook'), oriBook);
+      updateSelect($('#z-destinoBook'), desBook);
+
+      $('#z-origenSave').addEventListener('click', () => {
+        const ll = mkA.getLatLng(); const label = currentLabel($('#z-origenTxt'), ll);
+        oriBook = [{ label, lat: ll.lat, lng: ll.lng }, ...oriBook.filter(x => x.label !== label)];
+        saveBook(ORI_KEY, oriBook); updateSelect($('#z-origenBook'), oriBook);
+      });
+      $('#z-destinoSave').addEventListener('click', () => {
+        const ll = mkB.getLatLng(); const label = currentLabel($('#z-destinoTxt'), ll);
+        desBook = [{ label, lat: ll.lat, lng: ll.lng }, ...desBook.filter(x => x.label !== label)];
+        saveBook(DES_KEY, desBook); updateSelect($('#z-destinoBook'), desBook);
+      });
+      $('#z-origenBook').addEventListener('change', e => {
+        const i = Number(e.target.value); if (Number.isNaN(i) || !oriBook[i]) return;
+        const it = oriBook[i]; const ll = L.latLng(it.lat, it.lng);
+        mkA.setLatLng(ll); map.panTo(ll); $('#z-origenTxt').value = it.label; redraw();
+      });
+      $('#z-destinoBook').addEventListener('change', e => {
+        const i = Number(e.target.value); if (Number.isNaN(i) || !desBook[i]) return;
+        const it = desBook[i]; const ll = L.latLng(it.lat, it.lng);
+        mkB.setLatLng(ll); map.panTo(ll); $('#z-destinoTxt').value = it.label; redraw();
+      });
+
+      // Geolocalización
+      $('#z-geoBtn').addEventListener('click', () => {
+        if (!navigator.geolocation) { alert('Geolocalización no disponible'); return; }
+        navigator.geolocation.getCurrentPosition(pos => {
+          const ll = L.latLng(pos.coords.latitude, pos.coords.longitude);
+          mkA.setLatLng(ll); map.setView(ll, 14); redraw();
+          reverse(ll).then(j => { if (j?.display_name) $('#z-origenTxt').value = j.display_name; });
+        }, () => alert('No se pudo obtener tu ubicación'), { enableHighAccuracy: true, timeout: 8000 });
+      });
+
+      // primera estimación
+      redraw();
+
+      // ---------- resto de lógica ----------
+      $('#z-size').addEventListener('change', estimate);
+
+      function validateStep(n) {
+        if (n === 1) {
+          if (!$('#z-fecha').value || !$('#z-hora').value) { alert('Selecciona fecha y hora.'); return false; }
+          return true;
+        }
+        if (n === 2) {
+          if (!$('#z-nombreMasc').value.trim()) { alert('Escribe el nombre de tu mascota.'); return false; }
+          return true;
+        }
+        if (n === 3) {
+          if (!$('#z-nombre').value.trim() || !$('#z-email').value.trim() || !$('#z-fono').value.trim()) {
+            alert('Completa nombre, correo y teléfono.'); return false;
+          }
+          return true;
+        }
+        return true;
+      }
+
+      function collectData() {
+        const kmTxt = $('#z-km').value.replace(',', '.');
+        return {
+          origenTxt: $('#z-origenTxt').value.trim(),
+          destinoTxt: $('#z-destinoTxt').value.trim(),
+          origen: mkA.getLatLng(),
+          destino: mkB.getLatLng(),
+          fecha: $('#z-fecha').value,
+          hora: $('#z-hora').value,
+          km: (Math.round(parseFloat(kmTxt) * 10) / 10) || 0,
+          min: parseInt($('#z-min').value || '0', 10) || 0,
+          tipo: $('#z-tipo').value,
+          size: $('#z-size').value,
+          nombreMasc: $('#z-nombreMasc').value.trim(),
+          edadMasc: $('#z-edadMasc').value.trim(),
+          notas: $('#z-notas').value.trim(),
+          nombre: $('#z-nombre').value.trim(),
+          email: $('#z-email').value.trim(),
+          fono: $('#z-fono').value.trim(),
+          total: (function () {
+            const km = parseFloat(kmTxt) || 0, min = parseInt($('#z-min').value || '0', 10) || 0;
+            const size = $('#z-size').value || 'Mediano';
+            const base = 2500, porKm = 800, porMin = 60, factor = size === 'Pequeño' ? 0.95 : size === 'Grande' ? 1.15 : 1;
+            return Math.max(2000, Math.round((base + km * porKm + min * porMin) * factor));
+          })()
+        };
+      }
+
+      function renderResumen() {
+        const d = collectData();
+        $('#z-resumen').innerHTML = `
+      <div><strong>Trayecto:</strong> ${d.origenTxt || 'Origen'} → ${d.destinoTxt || 'Destino'}</div>
+      <div><strong>Coords:</strong> ${d.origen.lat.toFixed(4)}, ${d.origen.lng.toFixed(4)} → ${d.destino.lat.toFixed(4)}, ${d.destino.lng.toFixed(4)}</div>
+      <div><strong>Fecha:</strong> ${d.fecha} ${d.hora} · <strong>Distancia:</strong> ${d.km} km · <strong>Tiempo:</strong> ${d.min} min</div>
+      <div><strong>Mascota:</strong> ${d.tipo} (${d.size}) — ${d.nombreMasc} (${d.edadMasc || '—'} años)</div>
+      ${d.notas ? `<div><strong>Notas:</strong> ${d.notas}</div>` : ''}
+      <div><strong>Contacto:</strong> ${d.nombre} · ${d.email} · ${d.fono}</div>
+      <div class="pt-1"><strong>Total estimado:</strong> ${fmtCLP(d.total)}</div>
+    `;
+      }
+
+      function renderTotales() {
+        const d = collectData();
+        const fee = d.total > 0 ? 500 : 0;
+        $('#z-subtotal').textContent = fmtCLP(d.total);
+        $('#z-fee').textContent = fmtCLP(fee);
+        $('#z-total').textContent = fmtCLP(d.total + fee);
+      }
+
+      const panes = {
+        tarjeta: $('#z-pane-tarjeta'),
+        transferencia: $('#z-pane-transferencia'),
+        webpay: $('#z-pane-webpay')
+      };
+      function activar(tab) {
+        document.querySelectorAll('.z-tab').forEach(b => b.setAttribute('data-active', String(b.dataset.zTab === tab)));
+        Object.entries(panes).forEach(([k, el]) => el.classList.toggle('hidden', k !== tab));
+      }
+      document.querySelectorAll('.z-tab').forEach(b => b.addEventListener('click', () => activar(b.dataset.zTab)));
+      activar('tarjeta');
+
+      // máscaras tarjeta
+      const maskCC = v => v.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ');
+      const maskExp = v => v.replace(/\D/g, '').slice(0, 4).replace(/(\d{2})(\d{1,2})/, '$1/$2');
+      $('#z-cc')?.addEventListener('input', e => e.target.value = maskCC(e.target.value));
+      $('#z-exp')?.addEventListener('input', e => e.target.value = maskExp(e.target.value));
+
+      // Pagar (mock visual sin texto "demo")
+      const estado = $('#z-estado'), estadoDot = $('#z-estadoDot'), estadoTxt = $('#z-estadoTxt');
+      function activePayMethod() {
+        const tab = document.querySelector('.z-tab[data-active="true"]'); if (!tab) return 'Tarjeta';
+        return tab.dataset.zTab === 'transferencia' ? 'Transferencia' : tab.dataset.zTab === 'webpay' ? 'Webpay' : 'Tarjeta';
+      }
+      $('#z-pagar').addEventListener('click', () => {
+        if (!validateStep(3)) { showStep(3); return; }
+        estado.classList.remove('hidden');
+        estadoDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400';
+        estadoTxt.textContent = 'Procesando…';
+
+        const d = collectData();
+        const fee = d.total > 0 ? 500 : 0, total = d.total + fee, metodo = activePayMethod();
+        const now = new Date(); const payId = 'PAY-' + now.getTime(); const ordId = 'ORD-' + now.getTime();
+
+        setTimeout(() => {
+          estadoDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+          estadoTxt.textContent = 'Pago aprobado';
+        }, 1200);
+
+        setTimeout(() => {
+          const wrap = sheet.querySelector('.overflow-y-auto');
+          wrap.innerHTML = `<div class="min-h-[60vh] grid place-items-center text-center p-8">
+        <div>
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-100 text-emerald-600">✓</div>
+          <h3 class="mt-4 text-2xl font-semibold">¡Reserva confirmada!</h3>
+          <div class="mt-4 text-left text-sm rounded-2xl border border-base-200 p-4 bg-base-50">
+            <div class="font-medium mb-2">Resumen</div>
+            <div>${$('#z-resumen').outerHTML}</div>
+            <div class="mt-2 text-right"><strong>Total pagado:</strong> ${new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(total)}</div>
+            <div class="mt-2 text-xs text-base-500">ID Pago: ${payId} · ID Orden: ${ordId} · Método: ${metodo}</div>
+          </div>
+          <div class="mt-6 flex items-center justify-center gap-2">
+            <a href="pagos.html" class="px-4 py-2 rounded-full border border-gray-300 text-sm">Ver pagos</a>
+            <a href="panel.html" class="px-4 py-2 rounded-full bg-black text-white text-sm">Ver panel</a>
+          </div>
+          <button class="mt-4 px-4 py-2 rounded-full bg-gray-900 text-white text-sm" id="z-closeOk">Cerrar</button>
+        </div>
+      </div>`;
+          document.getElementById('z-closeOk')?.addEventListener('click', () => sheet.setAttribute('aria-hidden', 'true'));
+        }, 2000);
+      });
+
+      showStep(1);
+    })();
+  </script>
+  <!-- === END: Módulo unificado Reserva + Pago con mapa Leaflet === -->
+  <script>
+    (function () {
+      const $ = s => document.querySelector(s);
+
+      const HOME_URL = window.location.origin + '/index.html';
+
+      function setAuth(obj) { localStorage.setItem('zAuth', JSON.stringify(obj)); }
+      function getAuth() {
+        try { return JSON.parse(localStorage.getItem('zAuth') || 'null'); }
+        catch (_) { return null; }
+      }
+
+      function renderHeaderByAuth() {
+        const auth = getAuth();
+        const login = $('#z-btn-login');
+        const pagos = $('#z-btn-pagos');
+        const panel = $('#z-btn-panel');
+        const logout = $('#z-btn-logout');
+
+        if (!login || !pagos || !panel || !logout) return;
+
+        // Ocultar todos
+        login.classList.add('hidden');
+        pagos.classList.add('hidden');
+        panel.classList.add('hidden');
+        logout.classList.add('hidden');
+
+        if (!auth) {
+          login.classList.remove('hidden');
+          return;
+        }
+
+        // Mostrar logout si hay sesión
+        logout.classList.remove('hidden');
+
+        if (auth.role === 'admin') {
+          pagos.classList.remove('hidden');
+          panel.classList.remove('hidden');
+          return;
+        }
+
+        pagos.classList.remove('hidden');
+      }
+
+      // Botón de cerrar sesión
+      function setupLogout() {
+        const logout = $('#z-btn-logout');
+        if (!logout) return;
+        logout.addEventListener('click', e => {
+          e.preventDefault();
+          localStorage.removeItem('zAuth');
+          renderHeaderByAuth();
+          window.location.href = HOME_URL;
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderHeaderByAuth();
+        setupLogout();
+      });
+    })();
+  </script>
+
+
+
+
+</body>
+
+</html>

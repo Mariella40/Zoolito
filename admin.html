@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ZOOLITO – Agenda y Citas</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .soft{box-shadow:0 10px 30px -12px rgba(0,0,0,.25)}
+  .cell{min-height:64px}
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+<header class="sticky top-0 z-40 bg-white/70 backdrop-blur border-b border-gray-200">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-gray-900"></span>
+      <span class="font-semibold tracking-wide text-sm">ZOOLITO – Agenda</span>
+    </div>
+    <nav class="flex items-center gap-2">
+      <a href="pagos.html" class="px-3 py-1.5 rounded-full border border-gray-300 text-xs">Pagos</a>
+      <a href="panel.html" class="px-3 py-1.5 rounded-full bg-black text-white text-xs soft">Panel</a>
+    </nav>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl md:text-3xl font-semibold tracking-tight">Agenda y gestión de citas</h1>
+      <p class="text-sm text-gray-600">Reserva, reagenda y cancela servicios. Confirma disponibilidad.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <label class="text-sm inline-flex items-center gap-2">
+        Vista:
+        <select id="role" class="rounded-xl border border-gray-300 px-3 py-2">
+          <option value="cliente">Cliente</option>
+          <option value="trabajador">Trabajador</option>
+        </select>
+      </label>
+      <label class="text-sm inline-flex items-center gap-2">
+        Semana que inicia:
+        <input id="weekStart" type="date" class="rounded-xl border border-gray-300 px-3 py-2">
+      </label>
+    </div>
+  </div>
+
+  <!-- Calendario -->
+  <section class="mt-6 grid lg:grid-cols-[2fr,1fr] gap-6">
+    <div class="rounded-2xl bg-white border border-gray-200 soft overflow-hidden">
+      <div class="grid grid-cols-8 bg-gray-50 text-xs text-gray-600">
+        <div class="px-3 py-2">Hora</div>
+        <div class="px-3 py-2">Lun</div><div class="px-3 py-2">Mar</div><div class="px-3 py-2">Mié</div>
+        <div class="px-3 py-2">Jue</div><div class="px-3 py-2">Vie</div><div class="px-3 py-2">Sáb</div><div class="px-3 py-2">Dom</div>
+      </div>
+      <div id="grid" class="divide-y divide-gray-100"></div>
+    </div>
+
+    <!-- Lateral: crear / editar -->
+    <aside class="rounded-2xl bg-white border border-gray-200 soft p-4 space-y-4">
+      <h2 class="font-semibold">Agendar servicio</h2>
+      <label class="text-sm block">Cliente
+        <select id="fUser" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"></select>
+      </label>
+      <label class="text-sm block">Trabajador
+        <select id="fWorker" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2"></select>
+      </label>
+      <label class="text-sm block">Servicio
+        <select id="fService" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2">
+          <option>Transporte Veterinario</option>
+          <option>Guardería</option>
+          <option>Viaje Largo</option>
+        </select>
+      </label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-sm block">Fecha
+          <input id="fDate" type="date" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2">
+        </label>
+        <label class="text-sm block">Hora
+          <input id="fTime" type="time" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2">
+        </label>
+      </div>
+      <button id="btnBook" class="w-full px-4 py-2 rounded-xl bg-black text-white text-sm">Reservar</button>
+
+      <div class="h-px bg-gray-100 my-2"></div>
+
+      <h3 class="font-semibold">Mis citas</h3>
+      <div id="list" class="space-y-2 text-sm"></div>
+    </aside>
+  </section>
+</main>
+
+<!-- DB -->
+<script src="assets/js/zdb.js"></script>
+<script>
+  const H_START = 8, H_END = 20; // 08:00 - 20:00
+  const grid = document.getElementById('grid');
+  const list = document.getElementById('list');
+  const roleSel = document.getElementById('role');
+  const weekStart = document.getElementById('weekStart');
+  const fUser = document.getElementById('fUser');
+  const fWorker = document.getElementById('fWorker');
+  const fService = document.getElementById('fService');
+  const fDate = document.getElementById('fDate');
+  const fTime = document.getElementById('fTime');
+
+  // init selects
+  function fillSelects(){
+    const users = ZDB.get('users'); const workers = ZDB.get('workers');
+    fUser.innerHTML = users.map(u=>`<option value="${u.id}">${u.nombre} ${u.apellidos}</option>`).join('');
+    fWorker.innerHTML = workers.map(w=>`<option value="${w.id}">${w.nombre} — ${w.rol} (${w.zona})</option>`).join('');
+  }
+
+  // week base
+  function mondayOf(date){
+    const d = new Date(date); const day = (d.getDay()+6)%7; d.setDate(d.getDate()-day); // Monday
+    return d;
+  }
+  function iso(d){ return d.toISOString().slice(0,10); }
+
+  function renderCalendar(){
+    const start = mondayOf(weekStart.value ? new Date(weekStart.value) : new Date());
+    const days = Array.from({length:7}, (_,i)=>{ const d=new Date(start); d.setDate(d.getDate()+i); return d; });
+    const appointments = ZDB.get('appointments');
+
+    // hour rows
+    grid.innerHTML = "";
+    for(let h=H_START; h<=H_END; h++){
+      const row = document.createElement('div');
+      row.className = "grid grid-cols-8 divide-x divide-gray-100";
+      const hh = String(h).padStart(2,'0') + ":00";
+      row.innerHTML = `<div class="px-3 py-2 text-xs text-gray-600">${hh}</div>`;
+      days.forEach(d=>{
+        const slot = document.createElement('div');
+        slot.className = "cell px-3 py-2 hover:bg-gray-50 cursor-pointer";
+        slot.dataset.date = iso(d);
+        slot.dataset.time = hh;
+
+        // citas en este slot (primera mediahora)
+        const here = appointments.filter(a => a.fecha===iso(d) && a.hora===hh);
+        if(here.length){
+          const a = here[0];
+          slot.innerHTML = `
+            <div class="p-2 rounded-lg border ${a.estado==='Confirmada'?'bg-emerald-50 border-emerald-200 text-emerald-800':'bg-yellow-50 border-yellow-200 text-yellow-800'}">
+              <div class="font-medium text-xs">${a.servicio}</div>
+              <div class="text-[11px] opacity-80">ID: ${a.id.slice(-6)}</div>
+            </div>`;
+        } else {
+          slot.innerHTML = `<span class="text-[11px] text-gray-400">Disponible</span>`;
+          slot.addEventListener('click', ()=>{
+            fDate.value = iso(d); fTime.value = hh;
+            window.scrollTo({top: document.body.scrollTop + 80, behavior: 'smooth'});
+          }, {once:true});
+        }
+        row.appendChild(slot);
+      });
+      grid.appendChild(row);
+    }
+  }
+
+  function renderMyList(){
+    const role = roleSel.value;
+    const appointments = ZDB.get('appointments');
+    const users = ZDB.get('users'); const workers = ZDB.get('workers');
+
+    let arr = appointments.slice().sort((a,b)=> (a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+    if(role==='cliente'){ const currentUser = users[0]; arr = arr.filter(a => a.userId===currentUser.id); }
+    if(role==='trabajador'){ const currentWorker = workers[0]; arr = arr.filter(a => a.workerId===currentWorker.id); }
+
+    list.innerHTML = arr.map(a=>{
+      const u = users.find(x=>x.id===a.userId); const w = workers.find(x=>x.id===a.workerId);
+      return `<div class="p-2 rounded-xl border border-gray-200 bg-white flex items-center justify-between gap-2">
+        <div>
+          <div class="text-sm font-medium">${a.servicio}</div>
+          <div class="text-xs text-gray-600">${a.fecha} ${a.hora} · ${u?.nombre||'—'} con ${w?.nombre||'—'}</div>
+          <div class="text-xs">
+            <span class="px-2 py-0.5 rounded-full border ${a.estado==='Cancelada'?'bg-rose-50 border-rose-200 text-rose-700':a.estado==='Reagendada'?'bg-indigo-50 border-indigo-200 text-indigo-700':'bg-emerald-50 border-emerald-200 text-emerald-700'}">${a.estado}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button data-act="re" data-id="${a.id}" class="px-2 py-1 rounded-lg border border-gray-300 text-xs">Reagendar</button>
+          <button data-act="ca" data-id="${a.id}" class="px-2 py-1 rounded-lg border border-gray-300 text-xs">Cancelar</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    // acciones
+    list.querySelectorAll('button[data-act]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const id = b.dataset.id;
+        if(b.dataset.act==='ca'){
+          ZDB.cancelAppointment(id);
+        } else {
+          const fecha = prompt("Nueva fecha (YYYY-MM-DD):");
+          const hora  = prompt("Nueva hora (HH:MM):");
+          if(fecha && hora) ZDB.rescheduleAppointment(id, fecha, hora);
+        }
+        renderCalendar(); renderMyList();
+      });
+    });
+  }
+
+  // reservar
+  document.getElementById('btnBook').addEventListener('click', ()=>{
+    if(!fUser.value || !fWorker.value || !fDate.value || !fTime.value) return alert("Completa todos los campos");
+    ZDB.bookAppointment({userId: fUser.value, workerId: fWorker.value, servicio: fService.value, fecha: fDate.value, hora: fTime.value});
+    alert("¡Reserva confirmada!");
+    renderCalendar(); renderMyList();
+  });
+
+  // init
+  (function(){
+    const today = new Date(); const monday = new Date(today);
+    const day = (today.getDay()+6)%7; monday.setDate(today.getDate()-day);
+    weekStart.value = monday.toISOString().slice(0,10);
+    fillSelects(); renderCalendar(); renderMyList();
+    weekStart.addEventListener('change', renderCalendar);
+    roleSel.addEventListener('change', renderMyList);
+  })();
+</script>
+</body>
+</html>
